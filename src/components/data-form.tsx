@@ -1,7 +1,9 @@
+
 "use client";
 
 import { UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
+import * as React from 'react';
 
 import {
   Form,
@@ -23,7 +25,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { dailyLogSchema } from '@/lib/schema';
-import { ScrollArea, ScrollBar } from './ui/scroll-area';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Label } from './ui/label';
 
 interface DataFormProps {
   form: UseFormReturn<z.infer<typeof dailyLogSchema>>;
@@ -61,116 +64,227 @@ const formFieldsConfig = {
     ],
 } as const;
 
-
-type SectionKey = keyof typeof formFieldsConfig;
-
+const TABS = [
+  { value: "aguaCruda", label: "Agua Cruda" },
+  { value: "aguaCAF", label: "Agua CAF" },
+  { value: "dosificacion", label: "Dosificación" },
+  { value: "eracEbap", label: "ERAC/EBAP" },
+  { value: "filtros", label: "Filtros" },
+  { value: "observaciones", label: "Obs." },
+];
 
 export function DataForm({ form, onSubmit, children }: DataFormProps) {
+  const isMobile = useIsMobile();
+  const [activeTab, setActiveTab] = React.useState(TABS[0].value);
+
+  const renderContent = () => (
+    <>
+      <div className={activeTab === 'aguaCruda' ? '' : 'hidden'}>
+        <FormSection title="Agua Cruda" fields={formFieldsConfig.aguaCruda} form={form} />
+      </div>
+      <div className={activeTab === 'aguaCAF' ? '' : 'hidden'}>
+        <FormSection title="Agua CAF" fields={formFieldsConfig.aguaCAF} form={form} />
+      </div>
+      <div className={activeTab === 'dosificacion' ? '' : 'hidden'}>
+        <FormSection title="Dosificación" fields={formFieldsConfig.dosificacion} form={form} />
+      </div>
+      <div className={activeTab === 'eracEbap' ? '' : 'hidden'}>
+        <div className="grid md:grid-cols-2 gap-8 mt-6">
+          <FormSection title="ERAC" fields={formFieldsConfig.erac} form={form} />
+          <FormSection title="EBAP" fields={formFieldsConfig.ebap} form={form} />
+        </div>
+      </div>
+      <div className={activeTab === 'filtros' ? '' : 'hidden'}>
+        <Card className="mt-6">
+            <CardHeader>
+                <CardTitle>Control de Filtros</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => (
+                    <div key={num} className="p-4 border rounded-lg space-y-4 bg-background">
+                        <h4 className="font-semibold text-center">Filtro {num}</h4>
+                        <FormField
+                            control={form.control}
+                            name={`filtro${num}_estado` as const}
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Estado</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Seleccionar estado" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    <SelectItem value="En servicio">En servicio</SelectItem>
+                                    <SelectItem value="Lavando">Lavando</SelectItem>
+                                    <SelectItem value="Fuera de servicio">Fuera de servicio</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                            />
+                        <FormField
+                            control={form.control}
+                            name={`filtro${num}_tiempo` as const}
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Tiempo (hs)</FormLabel>
+                                <FormControl>
+                                    <Input type="number" placeholder="Horas de servicio" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+      </div>
+      <div className={activeTab === 'observaciones' ? '' : 'hidden'}>
+        <Card className="mt-6">
+            <CardHeader><CardTitle>Observaciones</CardTitle></CardHeader>
+            <CardContent>
+                <FormField
+                    control={form.control}
+                    name="observaciones"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Observaciones Generales</FormLabel>
+                        <FormControl>
+                            <Textarea
+                            placeholder="Añada cualquier observación relevante del día..."
+                            className="resize-y min-h-[100px]"
+                            {...field}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+
   return (
     <Form {...form}>
       <form onSubmit={onSubmit} className="space-y-8">
-        <Tabs defaultValue="aguaCruda" className="w-full">
-          <ScrollArea className="w-full whitespace-nowrap">
-            <TabsList className="grid w-full grid-cols-6">
-                <TabsTrigger value="aguaCruda">Agua Cruda</TabsTrigger>
-                <TabsTrigger value="aguaCAF">Agua CAF</TabsTrigger>
-                <TabsTrigger value="dosificacion">Dosificación</TabsTrigger>
-                <TabsTrigger value="eracEbap">ERAC/EBAP</TabsTrigger>
-                <TabsTrigger value="filtros">Filtros</TabsTrigger>
-                <TabsTrigger value="observaciones">Obs.</TabsTrigger>
-            </TabsList>
-            <ScrollBar orientation="horizontal" />
-          </ScrollArea>
-          
-          <TabsContent value="aguaCruda">
-             <FormSection title="Agua Cruda" fields={formFieldsConfig.aguaCruda} form={form} />
-          </TabsContent>
-          <TabsContent value="aguaCAF">
-            <FormSection title="Agua CAF" fields={formFieldsConfig.aguaCAF} form={form} />
-          </TabsContent>
-          <TabsContent value="dosificacion">
-            <FormSection title="Dosificación" fields={formFieldsConfig.dosificacion} form={form} />
-          </TabsContent>
-          <TabsContent value="eracEbap">
-            <div className="grid md:grid-cols-2 gap-8 mt-6">
-              <FormSection title="ERAC" fields={formFieldsConfig.erac} form={form} />
-              <FormSection title="EBAP" fields={formFieldsConfig.ebap} form={form} />
-            </div>
-          </TabsContent>
-          <TabsContent value="filtros">
-            <Card className="mt-6">
-                <CardHeader>
-                    <CardTitle>Control de Filtros</CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                    {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => (
-                        <div key={num} className="p-4 border rounded-lg space-y-4 bg-background">
-                            <h4 className="font-semibold text-center">Filtro {num}</h4>
-                            <FormField
-                                control={form.control}
-                                name={`filtro${num}_estado` as const}
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>Estado</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Seleccionar estado" />
-                                        </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                        <SelectItem value="En servicio">En servicio</SelectItem>
-                                        <SelectItem value="Lavando">Lavando</SelectItem>
-                                        <SelectItem value="Fuera de servicio">Fuera de servicio</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                                />
-                            <FormField
-                                control={form.control}
-                                name={`filtro${num}_tiempo` as const}
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>Tiempo (hs)</FormLabel>
-                                    <FormControl>
-                                        <Input type="number" placeholder="Horas de servicio" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </div>
+        {isMobile ? (
+          <div className="space-y-2">
+            <Label>Sección del Formulario</Label>
+            <Select onValueChange={setActiveTab} value={activeTab}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Seleccione una sección" />
+                </SelectTrigger>
+                <SelectContent>
+                    {TABS.map(tab => (
+                        <SelectItem key={tab.value} value={tab.value}>{tab.label}</SelectItem>
                     ))}
-                </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="observaciones">
-            <Card className="mt-6">
-                <CardHeader><CardTitle>Observaciones</CardTitle></CardHeader>
-                <CardContent>
-                    <FormField
-                        control={form.control}
-                        name="observaciones"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Observaciones Generales</FormLabel>
-                            <FormControl>
-                                <Textarea
-                                placeholder="Añada cualquier observación relevante del día..."
-                                className="resize-y min-h-[100px]"
-                                {...field}
+                </SelectContent>
+            </Select>
+            <div className="mt-4">{renderContent()}</div>
+          </div>
+        ) : (
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-6">
+                  {TABS.map(tab => (
+                      <TabsTrigger key={tab.value} value={tab.value}>{tab.label}</TabsTrigger>
+                  ))}
+              </TabsList>
+              <TabsContent value="aguaCruda">
+                <FormSection title="Agua Cruda" fields={formFieldsConfig.aguaCruda} form={form} />
+              </TabsContent>
+              <TabsContent value="aguaCAF">
+                <FormSection title="Agua CAF" fields={formFieldsConfig.aguaCAF} form={form} />
+              </TabsContent>
+              <TabsContent value="dosificacion">
+                <FormSection title="Dosificación" fields={formFieldsConfig.dosificacion} form={form} />
+              </TabsContent>
+              <TabsContent value="eracEbap">
+                <div className="grid md:grid-cols-2 gap-8 mt-6">
+                  <FormSection title="ERAC" fields={formFieldsConfig.erac} form={form} />
+                  <FormSection title="EBAP" fields={formFieldsConfig.ebap} form={form} />
+                </div>
+              </TabsContent>
+              <TabsContent value="filtros">
+                <Card className="mt-6">
+                    <CardHeader>
+                        <CardTitle>Control de Filtros</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                        {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => (
+                            <div key={num} className="p-4 border rounded-lg space-y-4 bg-background">
+                                <h4 className="font-semibold text-center">Filtro {num}</h4>
+                                <FormField
+                                    control={form.control}
+                                    name={`filtro${num}_estado` as const}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Estado</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Seleccionar estado" />
+                                            </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                            <SelectItem value="En servicio">En servicio</SelectItem>
+                                            <SelectItem value="Lavando">Lavando</SelectItem>
+                                            <SelectItem value="Fuera de servicio">Fuera de servicio</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
+                                    />
+                                <FormField
+                                    control={form.control}
+                                    name={`filtro${num}_tiempo` as const}
+                                    render={({ field }) => (
+                                        <FormItem>
+                                        <FormLabel>Tiempo (hs)</FormLabel>
+                                        <FormControl>
+                                            <Input type="number" placeholder="Horas de servicio" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                        </FormItem>
+                                    )}
                                 />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+              </TabsContent>
+              <TabsContent value="observaciones">
+                <Card className="mt-6">
+                    <CardHeader><CardTitle>Observaciones</CardTitle></CardHeader>
+                    <CardContent>
+                        <FormField
+                            control={form.control}
+                            name="observaciones"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Observaciones Generales</FormLabel>
+                                <FormControl>
+                                    <Textarea
+                                    placeholder="Añada cualquier observación relevante del día..."
+                                    className="resize-y min-h-[100px]"
+                                    {...field}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </CardContent>
+                </Card>
+              </TabsContent>
+          </Tabs>
+        )}
         {children}
       </form>
     </Form>
@@ -204,3 +318,5 @@ function FormSection({ title, fields, form }: { title: string, fields: readonly 
         </Card>
     );
 }
+
+    
