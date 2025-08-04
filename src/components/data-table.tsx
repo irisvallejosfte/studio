@@ -27,10 +27,10 @@ export function DataTable({ data }: { data: any[] }) {
         if (sortConfig !== null) {
           sortableItems.sort((a, b) => {
             if (a[sortConfig.key] < b[sortConfig.key]) {
-              return sort_config.direction === 'ascending' ? -1 : 1;
+              return sortConfig.direction === 'ascending' ? -1 : 1;
             }
             if (a[sortConfig.key] > b[sortConfig.key]) {
-              return sort_config.direction === 'ascending' ? 1 : -1;
+              return sortConfig.direction === 'ascending' ? 1 : -1;
             }
             return 0;
           });
@@ -70,48 +70,50 @@ export function DataTable({ data }: { data: any[] }) {
           placeholder="Filtrar por fecha u observaciones..."
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          className="max-w-sm"
+          className="max-w-full sm:max-w-sm"
         />
       </div>
       <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {columns.map(column => (
-                <TableHead key={column.key}>
-                    <Button
-                        variant="ghost"
-                        onClick={() => requestSort(column.key)}
-                    >
-                        {column.label}
-                        <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredData.length ? (
-              filteredData.map((item) => (
-                <TableRow key={item.date}>
-                    {columns.map(column => (
-                        <TableCell key={column.key}>
-                            {column.key === 'date' 
-                                ? new Date(item.date).toLocaleDateString('es-ES')
-                                : item[column.key]}
-                        </TableCell>
-                    ))}
-                </TableRow>
-              ))
-            ) : (
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No hay resultados.
-                </TableCell>
+                {columns.map(column => (
+                  <TableHead key={column.key} className="whitespace-nowrap">
+                      <Button
+                          variant="ghost"
+                          onClick={() => requestSort(column.key)}
+                      >
+                          {column.label}
+                          <ArrowUpDown className="ml-2 h-4 w-4" />
+                      </Button>
+                  </TableHead>
+                ))}
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {filteredData.length ? (
+                filteredData.map((item) => (
+                  <TableRow key={item.date}>
+                      {columns.map(column => (
+                          <TableCell key={column.key} className="whitespace-nowrap">
+                              {column.key === 'date' 
+                                  ? new Date(item.date).toLocaleDateString('es-ES')
+                                  : item[column.key]}
+                          </TableCell>
+                      ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-24 text-center">
+                    No hay resultados.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   )

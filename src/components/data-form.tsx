@@ -23,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { dailyLogSchema } from '@/lib/schema';
+import { ScrollArea, ScrollBar } from './ui/scroll-area';
 
 interface DataFormProps {
   form: UseFormReturn<z.infer<typeof dailyLogSchema>>;
@@ -69,14 +70,17 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
     <Form {...form}>
       <form onSubmit={onSubmit} className="space-y-8">
         <Tabs defaultValue="aguaCruda" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-            <TabsTrigger value="aguaCruda">Agua Cruda</TabsTrigger>
-            <TabsTrigger value="aguaCAF">Agua CAF</TabsTrigger>
-            <TabsTrigger value="dosificacion">Dosificación</TabsTrigger>
-            <TabsTrigger value="eracEbap">ERAC/EBAP</TabsTrigger>
-            <TabsTrigger value="filtros">Filtros</TabsTrigger>
-            <TabsTrigger value="observaciones">Obs.</TabsTrigger>
-          </TabsList>
+          <ScrollArea className="w-full whitespace-nowrap">
+            <TabsList className="grid w-full grid-cols-6">
+                <TabsTrigger value="aguaCruda">Agua Cruda</TabsTrigger>
+                <TabsTrigger value="aguaCAF">Agua CAF</TabsTrigger>
+                <TabsTrigger value="dosificacion">Dosificación</TabsTrigger>
+                <TabsTrigger value="eracEbap">ERAC/EBAP</TabsTrigger>
+                <TabsTrigger value="filtros">Filtros</TabsTrigger>
+                <TabsTrigger value="observaciones">Obs.</TabsTrigger>
+            </TabsList>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
           
           <TabsContent value="aguaCruda">
              <FormSection title="Agua Cruda" fields={formFieldsConfig.aguaCruda} form={form} />
@@ -98,7 +102,7 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                 <CardHeader>
                     <CardTitle>Control de Filtros</CardTitle>
                 </CardHeader>
-                <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+                <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                     {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => (
                         <div key={num} className="p-4 border rounded-lg space-y-4 bg-background">
                             <h4 className="font-semibold text-center">Filtro {num}</h4>
