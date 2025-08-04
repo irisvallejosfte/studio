@@ -16,61 +16,47 @@ import { saveDailyLog } from "@/lib/actions";
 
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
+const defaultFormValues: DailyLogFormValues = {
+  aguaCruda_pH: 0,
+  aguaCruda_cloroResidual: 0,
+  aguaCruda_color: 0,
+  aguaCruda_turbiedad: 0,
+  aguaCAF_pH: 0,
+  aguaCAF_cloroResidual: 0,
+  aguaCAF_color: 0,
+  aguaCAF_turbiedad: 0,
+  dosificacion_cal: 0,
+  dosificacion_polimero: 0,
+  dosificacion_hipoclorito: 0,
+  erac_nivel: 0,
+  erac_presion: 0,
+  erac_cloroResidual: 0,
+  ebap_nivel: 0,
+  ebap_presion: 0,
+  ebap_cloroResidual: 0,
+  filtro1_estado: 'En servicio',
+  filtro1_tiempo: 0,
+  filtro2_estado: 'En servicio',
+  filtro2_tiempo: 0,
+  filtro3_estado: 'En servicio',
+  filtro3_tiempo: 0,
+  filtro4_estado: 'En servicio',
+  filtro4_tiempo: 0,
+  filtro5_estado: 'En servicio',
+  filtro5_tiempo: 0,
+  observaciones: "",
+};
+
 export default function Home() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
-  const [isSubmittedToday, setIsSubmittedToday] = React.useState(false);
   const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
   const [formData, setFormData] = React.useState<DailyLogFormValues | null>(null);
 
   const form = useForm<DailyLogFormValues>({
     resolver: zodResolver(dailyLogSchema),
-    defaultValues: {
-      aguaCruda_pH: 0,
-      aguaCruda_cloroResidual: 0,
-      aguaCruda_color: 0,
-      aguaCruda_turbiedad: 0,
-      aguaCAF_pH: 0,
-      aguaCAF_cloroResidual: 0,
-      aguaCAF_color: 0,
-      aguaCAF_turbiedad: 0,
-      dosificacion_cal: 0,
-      dosificacion_polimero: 0,
-      dosificacion_hipoclorito: 0,
-      erac_nivel: 0,
-      erac_presion: 0,
-      erac_cloroResidual: 0,
-      ebap_nivel: 0,
-      ebap_presion: 0,
-      ebap_cloroResidual: 0,
-      filtro1_estado: 'En servicio',
-      filtro1_tiempo: 0,
-      filtro2_estado: 'En servicio',
-      filtro2_tiempo: 0,
-      filtro3_estado: 'En servicio',
-      filtro3_tiempo: 0,
-      filtro4_estado: 'En servicio',
-      filtro4_tiempo: 0,
-      filtro5_estado: 'En servicio',
-      filtro5_tiempo: 0,
-      observaciones: "",
-    },
+    defaultValues: defaultFormValues,
   });
-
-  React.useEffect(() => {
-    const lastSubmission = localStorage.getItem("aquaTrackLastSubmission");
-    if (lastSubmission) {
-      const lastDate = new Date(lastSubmission);
-      const today = new Date();
-      if (
-        lastDate.getFullYear() === today.getFullYear() &&
-        lastDate.getMonth() === today.getMonth() &&
-        lastDate.getDate() === today.getDate()
-      ) {
-        setIsSubmittedToday(true);
-      }
-    }
-  }, []);
 
   const handleAnalyze = async (data: DailyLogFormValues) => {
     setIsLoading(true);
@@ -122,9 +108,7 @@ export default function Home() {
         title: "Registro Guardado",
         description: "Sus datos han sido guardados exitosamente.",
       });
-      localStorage.setItem("aquaTrackLastSubmission", new Date().toISOString());
-      setIsSubmittedToday(true);
-      form.reset();
+      form.reset(defaultFormValues);
     } catch (error) {
       toast({
         variant: "destructive",
@@ -138,17 +122,6 @@ export default function Home() {
     }
   };
 
-  if (isSubmittedToday) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full p-4 text-center">
-        <h1 className="text-2xl font-bold mb-4">Registro Completado</h1>
-        <p className="text-muted-foreground">
-          Ya has enviado el registro de hoy. Vuelve mañana para añadir uno nuevo.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="container mx-auto p-4 md:p-8">
       <header className="mb-8">
@@ -156,7 +129,7 @@ export default function Home() {
           Planilla de Registro Diario
         </h1>
         <p className="text-muted-foreground">
-          Complete todos los campos del formulario. El registro solo se puede realizar una vez al día.
+          Complete todos los campos del formulario.
         </p>
       </header>
 
