@@ -8,27 +8,44 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { dailyLogSchema } from "@/lib/schema";
-import { highlightAnomalies, HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
-import { historicalData } from "@/lib/data";
-import { AnomalyDialog } from "@/components/anomaly-dialog";
+// import { highlightAnomalies, HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
+// import { historicalData } from "@/lib/data";
+// import { AnomalyDialog } from "@/components/anomaly-dialog";
 import { DataForm } from "@/components/data-form";
 import { saveDailyLog } from "@/lib/actions";
 
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
-const defaultFormValues: Partial<DailyLogFormValues> = {
-  filtro1_estado: 'En servicio',
-  filtro2_estado: 'En servicio',
-  filtro3_estado: 'En servicio',
-  filtro4_estado: 'En servicio',
-  filtro5_estado: 'En servicio',
+const defaultFormValues: DailyLogFormValues = {
+  aguaCruda_caudal: '',
+  aguaCruda_turbidez: '',
+  aguaCruda_pH: '',
+  aguaCruda_temperatura: '',
+  aguaCAF_turbidez: '',
+  aguaCAF_pH: '',
+  aguaCAF_cloro: '',
+  dosificacion_pac_ml_seg: '',
+  dosificacion_pac_ppm: '',
+  ebac_b1: '',
+  ebac_b2: '',
+  ebac_b3: '',
+  ebap_b1: '',
+  ebap_b4: '',
+  moduloA_1: '',
+  moduloA_2: '',
+  moduloA_3: '',
+  moduloA_4: '',
+  moduloB_1: '',
+  moduloB_2: '',
+  moduloB_3: '',
+  moduloB_4: '',
   observaciones: "",
 };
 
 export default function Home() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
-  const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
+  // const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
   const [formData, setFormData] = React.useState<DailyLogFormValues | null>(null);
 
   const form = useForm<DailyLogFormValues>({
@@ -36,52 +53,10 @@ export default function Home() {
     defaultValues: defaultFormValues,
   });
 
-  const handleAnalyze = async (data: DailyLogFormValues) => {
-    setIsLoading(true);
-    setFormData(data);
-
-    try {
-      const currentReadings: Record<string, number> = {};
-      for (const key in data) {
-        const value = data[key as keyof typeof data];
-        if (typeof value === 'number') {
-          currentReadings[key] = value;
-        }
-      }
-
-      const result = await highlightAnomalies({
-        currentReadings,
-        historicalData: historicalData.slice(0, 30).map(d => {
-            const readings: Record<string, number> = {};
-            for (const key in d) {
-                const value = d[key as keyof typeof d];
-                if (typeof value === 'number') {
-                    readings[key] = value;
-                }
-            }
-            return readings;
-        }),
-      });
-      setAnomalyData(result);
-    } catch (error) {
-      console.error("Error highlighting anomalies:", error);
-      toast({
-        variant: "destructive",
-        title: "Error de IA",
-        description: "No se pudo analizar los datos en busca de anomalías.",
-      });
-      // Allow submission even if AI fails
-      setAnomalyData({ anomalies: [] });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleConfirmSubmit = async () => {
-    if (!formData) return;
+  const handleConfirmSubmit = async (data: DailyLogFormValues) => {
     setIsLoading(true);
     try {
-      await saveDailyLog(formData);
+      await saveDailyLog(data);
       toast({
         title: "Registro Guardado",
         description: "Sus datos han sido guardados exitosamente.",
@@ -95,7 +70,7 @@ export default function Home() {
       });
     } finally {
       setIsLoading(false);
-      setAnomalyData(null);
+      // setAnomalyData(null);
       setFormData(null);
     }
   };
@@ -111,15 +86,15 @@ export default function Home() {
         </p>
       </header>
 
-      <DataForm form={form} onSubmit={form.handleSubmit(handleAnalyze)}>
+      <DataForm form={form} onSubmit={form.handleSubmit(handleConfirmSubmit)}>
         <div className="flex justify-end mt-8">
           <Button type="submit" disabled={isLoading} size="lg">
-            {isLoading ? "Analizando..." : "Analizar y Enviar"}
+            {isLoading ? "Enviando..." : "Enviar Registro"}
           </Button>
         </div>
       </DataForm>
       
-      {anomalyData && (
+      {/* {anomalyData && (
          <AnomalyDialog
             isOpen={!!anomalyData}
             onClose={() => setAnomalyData(null)}
@@ -127,7 +102,7 @@ export default function Home() {
             data={anomalyData}
             isSubmitting={isLoading}
         />
-      )}
+      )} */}
     </div>
   );
 }

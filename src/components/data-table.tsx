@@ -27,6 +27,7 @@ export function DataTable({ data }: { data: DailyLog[] }) {
     const [sortConfig, setSortConfig] = React.useState<SortConfig>(null);
 
     const sortedData = React.useMemo(() => {
+        if (!data) return [];
         let sortableItems = [...data];
         if (sortConfig !== null) {
           sortableItems.sort((a, b) => {
@@ -54,18 +55,17 @@ export function DataTable({ data }: { data: DailyLog[] }) {
         }
         setSortConfig({ key, direction });
     };
-
+    
+    // Updated columns based on new schema
     const columns: { key: keyof DailyLog, label: string }[] = [
         { key: 'date', label: 'Fecha' },
+        { key: 'aguaCruda_caudal', label: 'Caudal Cruda' },
+        { key: 'aguaCruda_turbidez', label: 'Turb. Cruda' },
         { key: 'aguaCruda_pH', label: 'pH Cruda' },
-        { key: 'aguaCruda_turbiedad', label: 'Turb. Cruda' },
-        { key: 'aguaCruda_color', label: 'Color Cruda' },
-        { key: 'aguaCruda_cloroResidual', label: 'Cloro Cruda' },
+        { key: 'aguaCruda_temperatura', label: 'Temp. Cruda' },
+        { key: 'aguaCAF_turbidez', label: 'Turb. CAF' },
         { key: 'aguaCAF_pH', label: 'pH CAF' },
-        { key: 'aguaCAF_turbiedad', label: 'Turb. CAF' },
-        { key: 'aguaCAF_color', label: 'Color CAF' },
-        { key: 'aguaCAF_cloroResidual', label: 'Cloro CAF' },
-        { key: 'ebap_cloroResidual', label: 'Cloro EBAP' },
+        { key: 'aguaCAF_cloro', label: 'Cloro CAF' },
         { key: 'observaciones', label: 'Observaciones' },
     ];
 
@@ -100,13 +100,13 @@ export function DataTable({ data }: { data: DailyLog[] }) {
             </TableHeader>
             <TableBody>
               {filteredData.length ? (
-                filteredData.map((item) => (
-                  <TableRow key={item.date}>
+                filteredData.map((item, index) => (
+                  <TableRow key={item.date || index}>
                       {columns.map(column => (
                           <TableCell key={column.key} className="whitespace-nowrap">
-                              {column.key === 'date' 
+                              {column.key === 'date' && item.date
                                   ? new Date(item.date).toLocaleDateString('es-ES')
-                                  : item[column.key]}
+                                  : (item[column.key] as React.ReactNode)}
                           </TableCell>
                       ))}
                   </TableRow>

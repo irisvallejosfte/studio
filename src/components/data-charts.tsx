@@ -14,11 +14,14 @@ const chartConfigPH = {
 };
 
 const chartConfigCloro = {
-    aguaCAF_cloroResidual: { label: "Agua CAF Cloro", color: "hsl(var(--chart-1))" },
-    ebap_cloroResidual: { label: "EBAP Cloro", color: "hsl(var(--chart-2))" },
+    aguaCAF_cloro: { label: "Agua CAF Cloro", color: "hsl(var(--chart-1))" },
 };
 
 export function DataCharts({ historicalData }: DataChartsProps) {
+  if (!historicalData || historicalData.length === 0) {
+    return <p>No hay datos disponibles para mostrar gráficos.</p>
+  }
+
   const chartData = historicalData.map(d => ({
     ...d,
     date: new Date(d.date).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' }),
@@ -29,7 +32,7 @@ export function DataCharts({ historicalData }: DataChartsProps) {
       <Card>
         <CardHeader>
           <CardTitle>Tendencia de pH</CardTitle>
-          <CardDescription>Últimos 45 días</CardDescription>
+          <CardDescription>Comparación de pH en Agua Cruda y CAF</CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfigPH} className="h-[250px] w-full">
@@ -46,7 +49,6 @@ export function DataCharts({ historicalData }: DataChartsProps) {
                 tickLine={false} 
                 axisLine={false} 
                 tickMargin={8} 
-                domain={[6, 9]}
                 />
                <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
               <Legend />
@@ -58,9 +60,9 @@ export function DataCharts({ historicalData }: DataChartsProps) {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Niveles de Cloro Residual (mg/L)</CardTitle>
-           <CardDescription>Últimos 45 días</CardDescription>
-        </CardHeader>
+          <CardTitle>Niveles de Cloro (mg/L)</CardTitle>
+           <CardDescription>Cloro en Agua CAF</CardDescription>
+        </Header>
         <CardContent>
             <ChartContainer config={chartConfigCloro} className="h-[250px] w-full">
                 <BarChart data={chartData} margin={{ left: -20, right: 20, top: 5, bottom: 5 }}>
@@ -75,12 +77,10 @@ export function DataCharts({ historicalData }: DataChartsProps) {
                         tickLine={false} 
                         axisLine={false} 
                         tickMargin={8}
-                        domain={[0, 2]}
                         />
                     <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
                     <Legend />
-                    <Bar dataKey="aguaCAF_cloroResidual" fill="var(--color-aguaCAF_cloroResidual)" radius={4} />
-                    <Bar dataKey="ebap_cloroResidual" fill="var(--color-ebap_cloroResidual)" radius={4} />
+                    <Bar dataKey="aguaCAF_cloro" fill="var(--color-aguaCAF_cloro)" radius={4} />
                 </BarChart>
             </ChartContainer>
         </CardContent>

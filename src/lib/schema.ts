@@ -1,46 +1,41 @@
 import { z } from 'zod';
 
-const numberField = z.coerce.number().min(0, "Debe ser un número positivo");
+const textField = z.string().min(1, "Este campo es requerido");
 
 export const dailyLogSchema = z.object({
   // Agua Cruda
-  aguaCruda_pH: numberField,
-  aguaCruda_cloroResidual: numberField,
-  aguaCruda_color: numberField,
-  aguaCruda_turbiedad: numberField,
+  aguaCruda_caudal: textField,
+  aguaCruda_turbidez: textField,
+  aguaCruda_pH: textField,
+  aguaCruda_temperatura: textField,
 
   // Agua CAF
-  aguaCAF_pH: numberField,
-  aguaCAF_cloroResidual: numberField,
-  aguaCAF_color: numberField,
-  aguaCAF_turbiedad: numberField,
+  aguaCAF_turbidez: textField,
+  aguaCAF_pH: textField,
+  aguaCAF_cloro: textField,
 
   // Dosificacion
-  dosificacion_cal: numberField,
-  dosificacion_polimero: numberField,
-  dosificacion_hipoclorito: numberField,
+  dosificacion_pac_ml_seg: textField,
+  dosificacion_pac_ppm: textField,
 
-  // ERAC (Estación de Rebombeo de Agua Cruda)
-  erac_nivel: numberField,
-  erac_presion: numberField,
-  erac_cloroResidual: numberField,
+  // EBAC
+  ebac_b1: textField,
+  ebac_b2: textField,
+  ebac_b3: textField,
 
-  // EBAP (Estación de Bombeo de Agua Potable)
-  ebap_nivel: numberField,
-  ebap_presion: numberField,
-  ebap_cloroResidual: numberField,
+  // EBAP
+  ebap_b1: textField,
+  ebap_b4: textField,
 
-  // Control de Filtros
-  filtro1_estado: z.enum(["En servicio", "Lavando", "Fuera de servicio"]),
-  filtro1_tiempo: numberField,
-  filtro2_estado: z.enum(["En servicio", "Lavando", "Fuera de servicio"]),
-  filtro2_tiempo: numberField,
-  filtro3_estado: z.enum(["En servicio", "Lavando", "Fuera de servicio"]),
-  filtro3_tiempo: numberField,
-  filtro4_estado: z.enum(["En servicio", "Lavando", "Fuera de servicio"]),
-  filtro4_tiempo: numberField,
-  filtro5_estado: z.enum(["En servicio", "Lavando", "Fuera de servicio"]),
-  filtro5_tiempo: numberField,
+  // Módulos
+  moduloA_1: textField,
+  moduloA_2: textField,
+  moduloA_3: textField,
+  moduloA_4: textField,
+  moduloB_1: textField,
+  moduloB_2: textField,
+  moduloB_3: textField,
+  moduloB_4: textField,
 
   // Observaciones
   observaciones: z.string().optional(),
