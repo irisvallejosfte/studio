@@ -1,4 +1,5 @@
-import { historicalData } from '@/lib/data';
+
+import { getDailyLogs } from '@/lib/actions';
 import { DataTable } from '@/components/data-table';
 import type { Metadata } from 'next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -8,7 +9,9 @@ export const metadata: Metadata = {
     description: 'Vea y filtre todos los registros históricos de la planta de agua.',
 };
 
-export default function RecordsPage() {
+export default async function RecordsPage() {
+    const data = await getDailyLogs();
+
     return (
         <div className="container mx-auto p-4 md:p-8">
             <header className="mb-8">
@@ -27,7 +30,7 @@ export default function RecordsPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <DataTable data={historicalData} />
+                    <DataTable data={data} />
                 </CardContent>
             </Card>
         </div>

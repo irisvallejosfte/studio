@@ -4,6 +4,8 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useRouter } from 'next/navigation';
+
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -45,6 +47,7 @@ const defaultFormValues: DailyLogFormValues = {
 
 export default function Home() {
   const { toast } = useToast();
+  const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
   const [formData, setFormData] = React.useState<DailyLogFormValues | null>(null);
@@ -60,19 +63,23 @@ export default function Home() {
     try {
         const numericData: { [key: string]: number } = {};
         Object.entries(data).forEach(([key, value]) => {
-            const parsedValue = parseFloat(value as string);
-            if (!isNaN(parsedValue)) {
-                numericData[key] = parsedValue;
+            if (typeof value === 'string') {
+              const parsedValue = parseFloat(value);
+              if (!isNaN(parsedValue)) {
+                  numericData[key] = parsedValue;
+              }
             }
         });
 
       const historicalReadings = historicalData.map(d => {
         const readings: { [key: string]: number } = {};
         Object.entries(d).forEach(([key, value]) => {
-            const parsedValue = parseFloat(value as string);
-            if (!isNaN(parsedValue)) {
-                readings[key] = parsedValue;
-            }
+             if (typeof value === 'string') {
+                const parsedValue = parseFloat(value);
+                if (!isNaN(parsedValue)) {
+                    readings[key] = parsedValue;
+                }
+             }
         });
         return readings;
       });
@@ -84,9 +91,9 @@ export default function Home() {
 
       setAnomalyData(anomalies);
       
-      // If there are anomalies, we don't stop loading until the user confirms/closes the dialog
       if (!anomalies.anomalies || anomalies.anomalies.length === 0) {
-        setIsLoading(false);
+        // If there are no anomalies, we can submit directly, but we show the dialog first.
+        // The loading state will be handled inside handleConfirmSubmit.
       }
       
     } catch (error) {
@@ -94,16 +101,15 @@ export default function Home() {
       toast({
         variant: "destructive",
         title: "Error de IA",
-        description: "No se pudo procesar la detección de anomalías. Guardando directamente.",
+        description: "No se pudo procesar la detección de anomalías. Confirme para guardar directamente.",
       });
-      // If AI fails, proceed to save directly.
-      await handleConfirmSubmit(data);
+      // If AI fails, still show the dialog to confirm submission manually.
+      setAnomalyData({ anomalies: [] }); // Show confirmation dialog
     }
   };
 
   const handleConfirmSubmit = async (data?: DailyLogFormValues) => {
     setIsLoading(true);
-    // use formData if available, otherwise get latest from form
     const dataToSubmit = data || formData || form.getValues();
     
     if (!dataToSubmit) {
@@ -119,6 +125,7 @@ export default function Home() {
         description: "Sus datos han sido guardados exitosamente.",
       });
       form.reset(defaultFormValues);
+      router.refresh(); // Refresh server components to show new data
     } catch (error) {
       toast({
         variant: "destructive",

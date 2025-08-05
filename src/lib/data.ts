@@ -1,4 +1,12 @@
-export const historicalData = [
+
+import { z } from "zod";
+import { dailyLogSchema } from "./schema";
+
+type DailyLog = z.infer<typeof dailyLogSchema> & { date: string };
+
+// This acts as an in-memory database for demonstration purposes.
+// In a real application, this data would come from a database.
+export const historicalData: DailyLog[] = [
   {
     "date": "2024-05-01",
     "hora": "08:00",
