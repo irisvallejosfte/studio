@@ -71,35 +71,8 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
         <FormSection title="Dosificación PAC" fields={formFieldsConfig.dosificacion_pac} form={form} />
       </div>
       <div className={activeTab === 'bombas' ? 'space-y-6' : 'hidden'}>
-          <Card>
-            <CardHeader>
-                <CardTitle>EBAC</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <FormField control={form.control} name="ebac_b1" render={({ field }) => (
-                    <FormItem><FormLabel>B1 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B1" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="ebac_b2" render={({ field }) => (
-                    <FormItem><FormLabel>B2 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B2" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="ebac_b3" render={({ field }) => (
-                    <FormItem><FormLabel>B3 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B3" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-                <CardTitle>EBAP</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormField control={form.control} name="ebap_b1" render={({ field }) => (
-                    <FormItem><FormLabel>B1 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B1" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-                <FormField control={form.control} name="ebap_b4" render={({ field }) => (
-                    <FormItem><FormLabel>B4 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B4" {...field} /></FormControl><FormMessage /></FormItem>
-                )} />
-            </CardContent>
-          </Card>
+          <BombaSection title="EBAC" fields={['b1', 'b2', 'b3']} prefix="ebac" form={form} />
+          <BombaSection title="EBAP" fields={['b1', 'b4']} prefix="ebap" form={form} />
       </div>
       <div className={activeTab === 'modulos' ? 'space-y-6' : 'hidden'}>
         <ModuleSection title="Módulo A" prefix="moduloA" form={form} />
@@ -163,31 +136,8 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                  <FormSection title="Dosificación PAC" fields={formFieldsConfig.dosificacion_pac} form={form} />
               </TabsContent>
               <TabsContent value="bombas" className="space-y-6 mt-6">
-                 <Card>
-                    <CardHeader><CardTitle>EBAC</CardTitle></CardHeader>
-                    <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <FormField control={form.control} name="ebac_b1" render={({ field }) => (
-                            <FormItem><FormLabel>B1 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B1" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="ebac_b2" render={({ field }) => (
-                            <FormItem><FormLabel>B2 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B2" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="ebac_b3" render={({ field }) => (
-                            <FormItem><FormLabel>B3 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B3" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                    </CardContent>
-                 </Card>
-                 <Card>
-                    <CardHeader><CardTitle>EBAP</CardTitle></CardHeader>
-                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                       <FormField control={form.control} name="ebap_b1" render={({ field }) => (
-                            <FormItem><FormLabel>B1 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B1" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                        <FormField control={form.control} name="ebap_b4" render={({ field }) => (
-                            <FormItem><FormLabel>B4 (m3/h)</FormLabel><FormControl><Input type="text" placeholder="Valor para B4" {...field} /></FormControl><FormMessage /></FormItem>
-                        )} />
-                    </CardContent>
-                 </Card>
+                 <BombaSection title="EBAC" fields={['b1', 'b2', 'b3']} prefix="ebac" form={form} />
+                 <BombaSection title="EBAP" fields={['b1', 'b4']} prefix="ebap" form={form} />
               </TabsContent>
               <TabsContent value="modulos" className="space-y-6 mt-6">
                   <ModuleSection title="Módulo A" prefix="moduloA" form={form} />
@@ -253,6 +203,54 @@ function FormSection({ title, fields, form }: { title: string, fields: readonly 
     );
 }
 
+const selectOptions = [
+    { value: 'M', label: 'M - Marcha' },
+    { value: 'P', label: 'P - Purgado' },
+    { value: 'D', label: 'D - Detenido' },
+    { value: 'R', label: 'R - Remoto' },
+    { value: 'L', label: 'L - Lavado' },
+    { value: '0', label: '0 - Local' },
+    { value: 'FS', label: 'FS - Fuera de Servicio' },
+];
+
+function BombaSection({ title, fields, prefix, form }: { title: string, fields: string[], prefix: "ebac" | "ebap", form: UseFormReturn<any> }) {
+    return (
+        <Card>
+            <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {fields.map(field => (
+                     <FormField
+                        key={`${prefix}_${field}`}
+                        control={form.control}
+                        name={`${prefix}_${field}` as const}
+                        render={({ field: formField }) => (
+                            <FormItem>
+                                <FormLabel>{field.toUpperCase()}</FormLabel>
+                                <Select onValueChange={formField.onChange} defaultValue={formField.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Seleccionar estado" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {selectOptions.map(option => (
+                                            <SelectItem key={option.value} value={option.value}>
+                                                {option.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                ))}
+            </CardContent>
+        </Card>
+    );
+}
+
+
 function ModuleSection({ title, prefix, form }: { title: string, prefix: "moduloA" | "moduloB", form: UseFormReturn<any> }) {
     return (
         <Card>
@@ -266,9 +264,20 @@ function ModuleSection({ title, prefix, form }: { title: string, prefix: "modulo
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>{num}</FormLabel>
-                                <FormControl>
-                                    <Input type="text" placeholder={`Cód. ${num}`} {...field} />
-                                </FormControl>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Seleccionar estado" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {selectOptions.map(option => (
+                                            <SelectItem key={option.value} value={option.value}>
+                                                {option.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                             </FormItem>
                         )}
