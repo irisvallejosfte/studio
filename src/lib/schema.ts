@@ -1,13 +1,16 @@
 import { z } from 'zod';
 
-const numericString = z.string().refine(val => !isNaN(parseFloat(val)), {
+const numericString = z.string().refine(val => val === '' || !isNaN(parseFloat(val)), {
     message: "Debe ser un número válido",
 }).optional();
 
-const statusString = z.string().min(1, "Este campo es requerido");
+const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
+const statusString = z.enum(statusOptions, {
+    errorMap: () => ({ message: "Seleccione una opción válida" })
+});
 
 export const dailyLogSchema = z.object({
-  hora: z.string().min(1, "La hora es requerida"),
+  hora: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Formato de hora inválido (HH:MM)"),
   // Agua Cruda
   aguaCruda_caudal: numericString,
   aguaCruda_turbidez: numericString,

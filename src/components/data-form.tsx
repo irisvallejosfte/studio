@@ -25,6 +25,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { dailyLogSchema } from '@/lib/schema';
 import { Separator } from './ui/separator';
+import { cn } from '@/lib/utils';
 
 interface DataFormProps {
   form: UseFormReturn<z.infer<typeof dailyLogSchema>>;
@@ -150,14 +151,12 @@ function FormSection({ title, fields, form }: { title: string, fields: readonly 
 }
 
 const selectOptions = [
-    { value: 'M', label: 'M - Marcha' },
-    { value: 'P', label: 'P - Purgado' },
-    { value: 'D', label: 'D - Detenido' },
-    { value: 'R', label: 'R - Remoto' },
-    { value: 'L', label: 'L - Lavado' },
-    { value: '0', label: '0 - Local' },
-    { value: 'FS', label: 'FS - Fuera de Servicio' },
-];
+    { value: 'M', label: 'Marcha', color: 'bg-green-500' },
+    { value: 'P', label: 'Parada', color: 'bg-red-500' },
+    { value: 'L', label: 'Lavado', color: 'bg-sky-500' },
+    { value: 'FS', label: 'Fuera de Servicio', color: 'bg-gray-500' },
+] as const;
+
 
 function BombaSection({ title, fields, prefix, form }: { title: string, fields: string[], prefix: "ebac" | "ebap", form: UseFormReturn<any> }) {
     return (
@@ -171,7 +170,7 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
                         name={`${prefix}_${field}` as const}
                         render={({ field: formField }) => (
                             <FormItem>
-                                <FormLabel>{field.toUpperCase()} (m3/h)</FormLabel>
+                                <FormLabel>{field.toUpperCase()}</FormLabel>
                                 <Select onValueChange={formField.onChange} defaultValue={formField.value}>
                                     <FormControl>
                                         <SelectTrigger>
@@ -181,7 +180,10 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
                                     <SelectContent>
                                         {selectOptions.map(option => (
                                             <SelectItem key={option.value} value={option.value}>
-                                                {option.label}
+                                                <div className="flex items-center gap-2">
+                                                    <span className={cn("inline-block w-3 h-3 rounded-full", option.color)}></span>
+                                                    <span>{option.label}</span>
+                                                </div>
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
@@ -214,12 +216,15 @@ function ModuleSection({ title, prefix, form }: { title: string, prefix: "modulo
                                 <FormControl>
                                     <SelectTrigger>
                                         <SelectValue placeholder="Estado" />
-                                    </SelectTrigger>
+                                    </Trigger>
                                 </FormControl>
                                 <SelectContent>
                                     {selectOptions.map(option => (
                                         <SelectItem key={option.value} value={option.value}>
-                                            {option.label}
+                                            <div className="flex items-center gap-2">
+                                                <span className={cn("inline-block w-3 h-3 rounded-full", option.color)}></span>
+                                                <span>{option.label}</span>
+                                            </div>
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
