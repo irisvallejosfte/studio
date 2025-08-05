@@ -45,7 +45,7 @@ const defaultFormValues: DailyLogFormValues = {
   observaciones: "",
 };
 
-export default function Home() {
+export default function CargarDatosPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -150,10 +150,10 @@ export default function Home() {
     <div className="container mx-auto p-4 md:p-8">
       <header className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
-          Planilla de Registro Diario
+          Cargar Datos en Planilla
         </h1>
         <p className="text-muted-foreground">
-          Complete todos los campos del formulario.
+          Complete todos los campos del formulario para añadir una nueva fila a la planilla.
         </p>
       </header>
 

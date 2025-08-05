@@ -11,7 +11,7 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toaster';
-import { AreaChart, ClipboardList, History } from 'lucide-react';
+import { Sheet, FileText, Upload } from 'lucide-react';
 import { AquaTrackLogo } from '@/components/icons';
 
 export const metadata: Metadata = {
@@ -47,21 +47,21 @@ export default function RootLayout({
             <SidebarContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton href="/" tooltip="Formulario de Registro">
-                    <ClipboardList />
-                    Registro Diario
+                  <SidebarMenuButton href="/" tooltip="Cargar Datos">
+                    <Upload />
+                    Cargar Datos
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                  <SidebarMenuButton href="/records" tooltip="Registros Guardados">
-                    <History />
-                    Registros Guardados
+                  <SidebarMenuButton href="/spreadsheet" tooltip="Planilla Diaria">
+                    <Sheet />
+                    Planilla Diaria
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton href="/dashboard" tooltip="Análisis de Datos">
-                    <AreaChart />
-                    Análisis
+                  <SidebarMenuButton href="/guide" tooltip="Guía">
+                    <FileText />
+                    Guía
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
