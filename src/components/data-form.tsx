@@ -201,40 +201,40 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
 
 function ModuleSection({ title, prefix, form }: { title: string, prefix: "moduloA" | "moduloB", form: UseFormReturn<any> }) {
     return (
-        <div className="space-y-4">
-            <h3 className="font-medium text-lg">{title}</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {['1', '2', '3', '4'].map(num => (
-                    <FormField
-                    key={`${prefix}_${num}`}
-                    control={form.control}
-                    name={`${prefix}_${num}` as const}
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>{num}</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Estado" />
-                                    </Trigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {selectOptions.map(option => (
-                                        <SelectItem key={option.value} value={option.value}>
-                                            <div className="flex items-center gap-2">
-                                                <span className={cn("inline-block w-3 h-3 rounded-full", option.color)}></span>
-                                                <span>{option.label}</span>
-                                            </div>
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-            ))}
-            </div>
+      <div className="space-y-4">
+        <h3 className="font-medium text-lg">{title}</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {['1', '2', '3', '4'].map(num => (
+            <FormField
+              key={`${prefix}_${num}`}
+              control={form.control}
+              name={`${prefix}_${num}` as const}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{num}</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Estado" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {selectOptions.map(option => (
+                        <SelectItem key={option.value} value={option.value}>
+                          <div className="flex items-center gap-2">
+                            <span className={cn("inline-block w-3 h-3 rounded-full", option.color)}></span>
+                            <span>{option.label}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ))}
         </div>
+      </div>
     );
 }
