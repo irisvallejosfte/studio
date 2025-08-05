@@ -3,6 +3,7 @@ import { z } from 'zod';
 const textField = z.string().min(1, "Este campo es requerido");
 
 export const dailyLogSchema = z.object({
+  hora: textField,
   // Agua Cruda
   aguaCruda_caudal: textField,
   aguaCruda_turbidez: textField,

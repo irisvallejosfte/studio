@@ -31,10 +31,12 @@ export function DataTable({ data }: { data: DailyLog[] }) {
         let sortableItems = [...data];
         if (sortConfig !== null) {
           sortableItems.sort((a, b) => {
-            if (a[sortConfig.key] < b[sortConfig.key]) {
+            const valA = a[sortConfig.key] || '';
+            const valB = b[sortConfig.key] || '';
+            if (valA < valB) {
               return sortConfig.direction === 'ascending' ? -1 : 1;
             }
-            if (a[sortConfig.key] > b[sortConfig.key]) {
+            if (valA > valB) {
               return sortConfig.direction === 'ascending' ? 1 : -1;
             }
             return 0;
@@ -45,6 +47,7 @@ export function DataTable({ data }: { data: DailyLog[] }) {
 
     const filteredData = sortedData.filter(item =>
         item.date.toLowerCase().includes(filter.toLowerCase()) ||
+        item.hora.toLowerCase().includes(filter.toLowerCase()) ||
         (item.observaciones && item.observaciones.toLowerCase().includes(filter.toLowerCase()))
     );
 
@@ -56,9 +59,9 @@ export function DataTable({ data }: { data: DailyLog[] }) {
         setSortConfig({ key, direction });
     };
     
-    // Updated columns based on new schema
     const columns: { key: keyof DailyLog, label: string }[] = [
         { key: 'date', label: 'Fecha' },
+        { key: 'hora', label: 'Hora' },
         { key: 'aguaCruda_caudal', label: 'Caudal Cruda' },
         { key: 'aguaCruda_turbidez', label: 'Turb. Cruda' },
         { key: 'aguaCruda_pH', label: 'pH Cruda' },
@@ -66,6 +69,21 @@ export function DataTable({ data }: { data: DailyLog[] }) {
         { key: 'aguaCAF_turbidez', label: 'Turb. CAF' },
         { key: 'aguaCAF_pH', label: 'pH CAF' },
         { key: 'aguaCAF_cloro', label: 'Cloro CAF' },
+        { key: 'dosificacion_pac_ml_seg', label: 'PAC ml/s' },
+        { key: 'dosificacion_pac_ppm', label: 'PAC ppm' },
+        { key: 'ebac_b1', label: 'EBAC B1' },
+        { key: 'ebac_b2', label: 'EBAC B2' },
+        { key: 'ebac_b3', label: 'EBAC B3' },
+        { key: 'ebap_b1', label: 'EBAP B1' },
+        { key: 'ebap_b4', label: 'EBAP B4' },
+        { key: 'moduloA_1', label: 'Mod A1' },
+        { key: 'moduloA_2', label: 'Mod A2' },
+        { key: 'moduloA_3', label: 'Mod A3' },
+        { key: 'moduloA_4', label: 'Mod A4' },
+        { key: 'moduloB_1', label: 'Mod B1' },
+        { key: 'moduloB_2', label: 'Mod B2' },
+        { key: 'moduloB_3', label: 'Mod B3' },
+        { key: 'moduloB_4', label: 'Mod B4' },
         { key: 'observaciones', label: 'Observaciones' },
     ];
 
@@ -74,7 +92,7 @@ export function DataTable({ data }: { data: DailyLog[] }) {
     <div className="w-full">
       <div className="flex items-center py-4">
         <Input
-          placeholder="Filtrar por fecha u observaciones..."
+          placeholder="Filtrar por fecha, hora u observaciones..."
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           className="max-w-full sm:max-w-sm"

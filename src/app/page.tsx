@@ -17,6 +17,7 @@ import { saveDailyLog } from "@/lib/actions";
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
 const defaultFormValues: DailyLogFormValues = {
+  hora: '',
   aguaCruda_caudal: '',
   aguaCruda_turbidez: '',
   aguaCruda_pH: '',
