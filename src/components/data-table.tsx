@@ -12,13 +12,17 @@ import {
 import { Input } from "@/components/ui/input"
 import { Button } from "./ui/button"
 import { ArrowUpDown } from "lucide-react"
+import { dailyLogSchema } from "@/lib/schema"
+import { z } from "zod"
+
+type DailyLog = z.infer<typeof dailyLogSchema> & { date: string };
 
 type SortConfig = {
-    key: string;
+    key: keyof DailyLog;
     direction: 'ascending' | 'descending';
 } | null;
 
-export function DataTable({ data }: { data: any[] }) {
+export function DataTable({ data }: { data: DailyLog[] }) {
     const [filter, setFilter] = React.useState("")
     const [sortConfig, setSortConfig] = React.useState<SortConfig>(null);
 
@@ -43,7 +47,7 @@ export function DataTable({ data }: { data: any[] }) {
         (item.observaciones && item.observaciones.toLowerCase().includes(filter.toLowerCase()))
     );
 
-    const requestSort = (key: string) => {
+    const requestSort = (key: keyof DailyLog) => {
         let direction: 'ascending' | 'descending' = 'ascending';
         if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
           direction = 'descending';
@@ -51,12 +55,15 @@ export function DataTable({ data }: { data: any[] }) {
         setSortConfig({ key, direction });
     };
 
-    const columns = [
+    const columns: { key: keyof DailyLog, label: string }[] = [
         { key: 'date', label: 'Fecha' },
         { key: 'aguaCruda_pH', label: 'pH Cruda' },
-        { key: 'aguaCAF_pH', label: 'pH CAF' },
         { key: 'aguaCruda_turbiedad', label: 'Turb. Cruda' },
+        { key: 'aguaCruda_color', label: 'Color Cruda' },
+        { key: 'aguaCruda_cloroResidual', label: 'Cloro Cruda' },
+        { key: 'aguaCAF_pH', label: 'pH CAF' },
         { key: 'aguaCAF_turbiedad', label: 'Turb. CAF' },
+        { key: 'aguaCAF_color', label: 'Color CAF' },
         { key: 'aguaCAF_cloroResidual', label: 'Cloro CAF' },
         { key: 'ebap_cloroResidual', label: 'Cloro EBAP' },
         { key: 'observaciones', label: 'Observaciones' },
