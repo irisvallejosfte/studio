@@ -265,7 +265,7 @@ function ModuleSection({ title, prefix, form }: { title: string, prefix: "modulo
                         name={`${prefix}_${num}` as const}
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Codificación {num}</FormLabel>
+                                <FormLabel>{num}</FormLabel>
                                 <FormControl>
                                     <Input type="text" placeholder={`Cód. ${num}`} {...field} />
                                 </FormControl>
