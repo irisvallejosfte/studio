@@ -84,6 +84,11 @@ export default function Home() {
 
       setAnomalyData(anomalies);
       
+      // If there are anomalies, we don't stop loading until the user confirms/closes the dialog
+      if (!anomalies.anomalies || anomalies.anomalies.length === 0) {
+        setIsLoading(false);
+      }
+      
     } catch (error) {
       console.error("Error checking for anomalies:", error);
       toast({
@@ -91,19 +96,15 @@ export default function Home() {
         title: "Error de IA",
         description: "No se pudo procesar la detección de anomalías. Guardando directamente.",
       });
-      // If AI fails, proceed to save directly
-      await handleConfirmSubmit();
-    } finally {
-       if (!anomalyData) { // Only stop loading if not showing dialog
-            setIsLoading(false);
-        }
+      // If AI fails, proceed to save directly.
+      await handleConfirmSubmit(data);
     }
   };
 
-  const handleConfirmSubmit = async () => {
+  const handleConfirmSubmit = async (data?: DailyLogFormValues) => {
     setIsLoading(true);
     // use formData if available, otherwise get latest from form
-    const dataToSubmit = formData || form.getValues();
+    const dataToSubmit = data || formData || form.getValues();
     
     if (!dataToSubmit) {
         toast({ variant: "destructive", title: "Error", description: "No hay datos para enviar."});
@@ -130,6 +131,13 @@ export default function Home() {
       setFormData(null);
     }
   };
+  
+  const handleDialogClose = () => {
+    setAnomalyData(null);
+    setIsLoading(false);
+    setFormData(null);
+  };
+
 
   return (
     <div className="container mx-auto p-4 md:p-8">
@@ -153,11 +161,8 @@ export default function Home() {
       {anomalyData && (
          <AnomalyDialog
             isOpen={!!anomalyData}
-            onClose={() => {
-                setAnomalyData(null);
-                setIsLoading(false);
-            }}
-            onConfirm={handleConfirmSubmit}
+            onClose={handleDialogClose}
+            onConfirm={() => handleConfirmSubmit()}
             data={anomalyData}
             isSubmitting={isLoading}
         />
