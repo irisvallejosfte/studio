@@ -1,4 +1,4 @@
-// import { historicalData } from '@/lib/data';
+import { historicalData } from '@/lib/data';
 import { DashboardClient } from '@/components/dashboard-client';
 import type { Metadata } from 'next';
 
@@ -8,7 +8,6 @@ export const metadata: Metadata = {
 };
 
 export default function DashboardPage() {
-    const historicalData: any[] = [];
     return (
         <div className="container mx-auto p-4 md:p-8">
             <header className="mb-8">

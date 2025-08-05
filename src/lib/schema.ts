@@ -1,42 +1,46 @@
 import { z } from 'zod';
 
-const textField = z.string().min(1, "Este campo es requerido");
+const numericString = z.string().refine(val => !isNaN(parseFloat(val)), {
+    message: "Debe ser un número válido",
+}).optional();
+
+const statusString = z.string().min(1, "Este campo es requerido");
 
 export const dailyLogSchema = z.object({
-  hora: textField,
+  hora: z.string().min(1, "La hora es requerida"),
   // Agua Cruda
-  aguaCruda_caudal: textField,
-  aguaCruda_turbidez: textField,
-  aguaCruda_pH: textField,
-  aguaCruda_temperatura: textField,
+  aguaCruda_caudal: numericString,
+  aguaCruda_turbidez: numericString,
+  aguaCruda_pH: numericString,
+  aguaCruda_temperatura: numericString,
 
   // Agua CAF
-  aguaCAF_turbidez: textField,
-  aguaCAF_pH: textField,
-  aguaCAF_cloro: textField,
+  aguaCAF_turbidez: numericString,
+  aguaCAF_pH: numericString,
+  aguaCAF_cloro: numericString,
 
   // Dosificacion
-  dosificacion_pac_ml_seg: textField,
-  dosificacion_pac_ppm: textField,
+  dosificacion_pac_ml_seg: numericString,
+  dosificacion_pac_ppm: numericString,
 
   // EBAC
-  ebac_b1: textField,
-  ebac_b2: textField,
-  ebac_b3: textField,
+  ebac_b1: statusString,
+  ebac_b2: statusString,
+  ebac_b3: statusString,
 
   // EBAP
-  ebap_b1: textField,
-  ebap_b4: textField,
+  ebap_b1: statusString,
+  ebap_b4: statusString,
 
   // Módulos
-  moduloA_1: textField,
-  moduloA_2: textField,
-  moduloA_3: textField,
-  moduloA_4: textField,
-  moduloB_1: textField,
-  moduloB_2: textField,
-  moduloB_3: textField,
-  moduloB_4: textField,
+  moduloA_1: statusString,
+  moduloA_2: statusString,
+  moduloA_3: statusString,
+  moduloA_4: statusString,
+  moduloB_1: statusString,
+  moduloB_2: statusString,
+  moduloB_3: statusString,
+  moduloB_4: statusString,
 
   // Observaciones
   observaciones: z.string().optional(),

@@ -8,9 +8,9 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { dailyLogSchema } from "@/lib/schema";
-// import { highlightAnomalies, HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
-// import { historicalData } from "@/lib/data";
-// import { AnomalyDialog } from "@/components/anomaly-dialog";
+import { highlightAnomalies, HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
+import { historicalData } from "@/lib/data";
+import { AnomalyDialog } from "@/components/anomaly-dialog";
 import { DataForm } from "@/components/data-form";
 import { saveDailyLog } from "@/lib/actions";
 
@@ -46,7 +46,7 @@ const defaultFormValues: DailyLogFormValues = {
 export default function Home() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
-  // const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
+  const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
   const [formData, setFormData] = React.useState<DailyLogFormValues | null>(null);
 
   const form = useForm<DailyLogFormValues>({
@@ -54,10 +54,65 @@ export default function Home() {
     defaultValues: defaultFormValues,
   });
 
-  const handleConfirmSubmit = async (data: DailyLogFormValues) => {
+  const onSubmit = async (data: DailyLogFormValues) => {
     setIsLoading(true);
+    setFormData(data);
     try {
-      await saveDailyLog(data);
+        const numericData: { [key: string]: number } = {};
+        Object.entries(data).forEach(([key, value]) => {
+            const parsedValue = parseFloat(value as string);
+            if (!isNaN(parsedValue)) {
+                numericData[key] = parsedValue;
+            }
+        });
+
+      const historicalReadings = historicalData.map(d => {
+        const readings: { [key: string]: number } = {};
+        Object.entries(d).forEach(([key, value]) => {
+            const parsedValue = parseFloat(value as string);
+            if (!isNaN(parsedValue)) {
+                readings[key] = parsedValue;
+            }
+        });
+        return readings;
+      });
+
+      const anomalies = await highlightAnomalies({
+        currentReadings: numericData,
+        historicalData: historicalReadings,
+      });
+
+      setAnomalyData(anomalies);
+      
+    } catch (error) {
+      console.error("Error checking for anomalies:", error);
+      toast({
+        variant: "destructive",
+        title: "Error de IA",
+        description: "No se pudo procesar la detección de anomalías. Guardando directamente.",
+      });
+      // If AI fails, proceed to save directly
+      await handleConfirmSubmit();
+    } finally {
+       if (!anomalyData) { // Only stop loading if not showing dialog
+            setIsLoading(false);
+        }
+    }
+  };
+
+  const handleConfirmSubmit = async () => {
+    setIsLoading(true);
+    // use formData if available, otherwise get latest from form
+    const dataToSubmit = formData || form.getValues();
+    
+    if (!dataToSubmit) {
+        toast({ variant: "destructive", title: "Error", description: "No hay datos para enviar."});
+        setIsLoading(false);
+        return;
+    }
+
+    try {
+      await saveDailyLog(dataToSubmit);
       toast({
         title: "Registro Guardado",
         description: "Sus datos han sido guardados exitosamente.",
@@ -71,7 +126,7 @@ export default function Home() {
       });
     } finally {
       setIsLoading(false);
-      // setAnomalyData(null);
+      setAnomalyData(null);
       setFormData(null);
     }
   };
@@ -87,23 +142,26 @@ export default function Home() {
         </p>
       </header>
 
-      <DataForm form={form} onSubmit={form.handleSubmit(handleConfirmSubmit)}>
+      <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
         <div className="flex justify-end mt-8">
           <Button type="submit" disabled={isLoading} size="lg">
-            {isLoading ? "Enviando..." : "Enviar Registro"}
+            {isLoading ? "Analizando..." : "Enviar Registro"}
           </Button>
         </div>
       </DataForm>
       
-      {/* {anomalyData && (
+      {anomalyData && (
          <AnomalyDialog
             isOpen={!!anomalyData}
-            onClose={() => setAnomalyData(null)}
+            onClose={() => {
+                setAnomalyData(null);
+                setIsLoading(false);
+            }}
             onConfirm={handleConfirmSubmit}
             data={anomalyData}
             isSubmitting={isLoading}
         />
-      )} */}
+      )}
     </div>
   );
 }

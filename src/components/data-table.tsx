@@ -31,8 +31,18 @@ export function DataTable({ data }: { data: DailyLog[] }) {
         let sortableItems = [...data];
         if (sortConfig !== null) {
           sortableItems.sort((a, b) => {
-            const valA = a[sortConfig.key] || '';
-            const valB = b[sortConfig.key] || '';
+            const valA = a[sortConfig.key] as string;
+            const valB = b[sortConfig.key] as string;
+
+            const numA = parseFloat(valA);
+            const numB = parseFloat(valB);
+
+            if (!isNaN(numA) && !isNaN(numB)) {
+                 if (numA < numB) return sortConfig.direction === 'ascending' ? -1 : 1;
+                 if (numA > numB) return sortConfig.direction === 'ascending' ? 1 : -1;
+                 return 0
+            }
+
             if (valA < valB) {
               return sortConfig.direction === 'ascending' ? -1 : 1;
             }
