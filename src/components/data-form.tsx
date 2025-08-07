@@ -4,6 +4,9 @@
 import { UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 import * as React from 'react';
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
+import { Calendar as CalendarIcon } from "lucide-react";
 
 import {
   Form,
@@ -26,6 +29,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { dailyLogSchema } from '@/lib/schema';
 import { Separator } from './ui/separator';
 import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Button } from './ui/button';
+import { Calendar } from './ui/calendar';
+
 
 interface DataFormProps {
   form: UseFormReturn<z.infer<typeof dailyLogSchema>>;
@@ -58,19 +65,62 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
       <form onSubmit={onSubmit} className="space-y-8">
             <CardHeader><CardTitle>Registro de Datos</CardTitle></CardHeader>
             <CardContent className="space-y-6">
-                <FormField
-                    control={form.control}
-                    name="hora"
-                    render={({ field }) => (
-                        <FormItem className="max-w-xs">
-                            <FormLabel>Hora</FormLabel>
-                            <FormControl>
-                                <Input type="text" placeholder="ej. 08:00" {...field} />
-                            </FormControl>
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md">
+                     <FormField
+                        control={form.control}
+                        name="date"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                            <FormLabel>Fecha</FormLabel>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "w-full pl-3 text-left font-normal",
+                                        !field.value && "text-muted-foreground"
+                                    )}
+                                    >
+                                    {field.value ? (
+                                        format(field.value, "PPP", { locale: es })
+                                    ) : (
+                                        <span>Seleccione una fecha</span>
+                                    )}
+                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                    </Button>
+                                </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={field.onChange}
+                                    disabled={(date) =>
+                                        date > new Date() || date < new Date("1900-01-01")
+                                    }
+                                    initialFocus
+                                />
+                                </PopoverContent>
+                            </Popover>
                             <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="hora"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Hora</FormLabel>
+                                <FormControl>
+                                    <Input type="text" placeholder="ej. 08:00" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
                 
                 <Separator />
 

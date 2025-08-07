@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -15,6 +16,7 @@ import { Card } from "@/components/ui/card";
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
 const defaultFormValues: DailyLogFormValues = {
+  date: new Date(),
   hora: '',
   aguaCruda_caudal: '',
   aguaCruda_turbidez: '',

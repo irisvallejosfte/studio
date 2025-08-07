@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 const numericString = z.string().refine(val => val === '' || !isNaN(parseFloat(val.replace(',', '.'))), {
@@ -10,6 +11,9 @@ const statusString = z.enum(statusOptions, {
 });
 
 export const dailyLogSchema = z.object({
+  date: z.date({
+    required_error: "Se requiere una fecha.",
+  }),
   hora: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Formato de hora inválido (HH:MM)"),
   // Agua Cruda
   aguaCruda_caudal: numericString,

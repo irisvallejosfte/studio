@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from "zod";
@@ -34,8 +35,8 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     const validatedData = dailyLogSchema.parse(data);
 
     const newRecord = {
-        date: new Date().toISOString(),
-        ...validatedData
+        ...validatedData,
+        date: validatedData.date.toISOString(),
     };
 
     // Replace comma with dot for numeric fields before saving
