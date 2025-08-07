@@ -42,8 +42,10 @@ export const dailyLogSchema = z.object({
   aguaCAF_cloro: numericString,
 
   // Dosificacion
-  dosificacion_pac_ml_seg: numericString,
+  dosificacion_pac_ml_seg: numericString, // Corresponds to ml/min in the sheet maybe? The user input was ml/seg
   dosificacion_pac_ppm: numericString,
+  dosificacion_soda_ml_min: numericString,
+  dosificacion_soda_ppm: numericString,
 
   // EBAC
   ebac_b1: statusString,

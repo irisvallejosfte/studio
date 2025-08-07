@@ -52,8 +52,12 @@ const formFieldsConfig = {
         { name: "aguaCAF_cloro", label: "Cloro (ppm)" },
     ],
     dosificacion_pac: [
-        { name: "dosificacion_pac_ml_seg", label: "ml/seg" },
-        { name: "dosificacion_pac_ppm", label: "ppm" },
+        { name: "dosificacion_pac_ml_seg", label: "PAC ml/seg" },
+        { name: "dosificacion_pac_ppm", label: "PAC ppm" },
+    ],
+    dosificacion_soda: [
+        { name: "dosificacion_soda_ml_min", label: "SODA ml/min" },
+        { name: "dosificacion_soda_ppm", label: "SODA ppm" },
     ],
 } as const;
 
@@ -159,10 +163,11 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                 
                 <Separator />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                     <FormSection title="Agua Cruda" fields={formFieldsConfig.aguaCruda} form={form} />
                     <FormSection title="Agua CAF" fields={formFieldsConfig.aguaCAF} form={form} />
                     <FormSection title="Dosificación PAC" fields={formFieldsConfig.dosificacion_pac} form={form} />
+                    <FormSection title="Dosificación SODA" fields={formFieldsConfig.dosificacion_soda} form={form} />
                 </div>
 
                 <Separator />

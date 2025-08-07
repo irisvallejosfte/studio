@@ -1,6 +1,6 @@
 
 import { getDailyLogs } from '@/lib/actions';
-import { DataTable } from '@/components/data-table';
+import { SpreadsheetPreview } from '@/components/spreadsheet-preview';
 import type { Metadata } from 'next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
@@ -11,6 +11,10 @@ export const metadata: Metadata = {
 
 export default async function SpreadsheetPage() {
     const data = await getDailyLogs();
+    
+    // For this preview, we'll just show the latest entry.
+    // In a real scenario, you might want to fetch data for a specific day.
+    const latestLog = data.length > 0 ? data[0] : {};
 
     return (
         <div className="container mx-auto p-4 md:p-8">
@@ -22,17 +26,7 @@ export default async function SpreadsheetPage() {
                     Visualización de los registros diarios de la planta de agua.
                 </p>
             </header>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Todos los Registros</CardTitle>
-                    <CardDescription>
-                        Datos históricos.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <DataTable data={data} />
-                </CardContent>
-            </Card>
+            <SpreadsheetPreview data={latestLog} />
         </div>
     );
 }

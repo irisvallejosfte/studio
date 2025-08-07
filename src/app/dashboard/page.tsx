@@ -12,6 +12,7 @@ import { DataForm } from "@/components/data-form";
 import { saveDailyLog } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SpreadsheetPreview } from "@/components/spreadsheet-preview";
 
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
@@ -27,6 +28,8 @@ const defaultFormValues: DailyLogFormValues = {
   aguaCAF_cloro: '',
   dosificacion_pac_ml_seg: '',
   dosificacion_pac_ppm: '',
+  dosificacion_soda_ml_min: '',
+  dosificacion_soda_ppm: '',
   ebac_b1: 'M',
   ebac_b2: 'M',
   ebac_b3: 'M',
@@ -57,6 +60,8 @@ export default function DashboardPage() {
     mode: 'onChange',
   });
 
+  const watchedData = form.watch();
+
   const onSubmit = async (data: DailyLogFormValues) => {
     setIsSubmitting(true);
     try {
@@ -83,8 +88,8 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="container mx-auto p-4 md:p-8">
-      <header className="mb-8">
+    <div className="container mx-auto p-4 md:p-8 space-y-8">
+      <header>
         <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
           Cargar Datos
         </h1>
@@ -93,15 +98,20 @@ export default function DashboardPage() {
         </p>
       </header>
 
-      <Card className="max-w-7xl mx-auto">
-        <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="flex justify-end mt-8 p-6 pt-0">
-            <Button type="submit" disabled={isSubmitting} size="lg">
-              {isSubmitting ? "Enviando..." : "Enviar Registro"}
-            </Button>
-          </div>
-        </DataForm>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card>
+          <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
+            <div className="flex justify-end mt-8 p-6 pt-0">
+              <Button type="submit" disabled={isSubmitting} size="lg">
+                {isSubmitting ? "Enviando..." : "Enviar Registro"}
+              </Button>
+            </div>
+          </DataForm>
+        </Card>
+        <div className="hidden lg:block">
+           <SpreadsheetPreview data={watchedData} />
+        </div>
+      </div>
     </div>
   );
 }
