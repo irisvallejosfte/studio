@@ -25,19 +25,22 @@ const defaultFormValues: DailyLogFormValues = {
   aguaCAF_cloro: '',
   dosificacion_pac_ml_seg: '',
   dosificacion_pac_ppm: '',
-  ebac_b1: 'M',
-  ebac_b2: 'M',
-  ebac_b3: 'M',
-  ebap_b1: 'M',
-  ebap_b4: 'M',
-  moduloA_1: 'M',
-  moduloA_2: 'M',
-  moduloA_3: 'M',
-  moduloA_4: 'M',
-  moduloB_1: 'M',
-  moduloB_2: 'M',
-  moduloB_3: 'M',
-  moduloB_4: 'M',
+  ebac_b1: 'P',
+  ebac_b2: 'P',
+  ebac_b3: 'P',
+  ebac_b4: 'P',
+  ebap_b1: 'P',
+  ebap_b2: 'P',
+  ebap_b3: 'P',
+  ebap_b4: 'P',
+  moduloA_1: 'P',
+  moduloA_2: 'P',
+  moduloA_3: 'P',
+  moduloA_4: 'P',
+  moduloB_1: 'P',
+  moduloB_2: 'P',
+  moduloB_3: 'P',
+  moduloB_4: 'P',
   observaciones: "",
 };
 
@@ -59,7 +62,7 @@ export default function DashboardPage() {
       if (result.success) {
         toast({
           title: "Registro Guardado",
-          description: "Sus datos han sido guardados exitosamente en la base de datos.",
+          description: "Sus datos han sido guardados exitosamente.",
         });
         form.reset(defaultFormValues);
         router.push('/spreadsheet'); 
@@ -88,7 +91,7 @@ export default function DashboardPage() {
         </p>
       </header>
 
-      <Card className="max-w-4xl mx-auto">
+      <Card className="max-w-7xl mx-auto">
         <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
           <div className="flex justify-end mt-8 p-6 pt-0">
             <Button type="submit" disabled={isSubmitting} size="lg">

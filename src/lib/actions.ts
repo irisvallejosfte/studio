@@ -5,6 +5,7 @@ import { dailyLogSchema } from "./schema";
 import { revalidatePath } from "next/cache";
 import { db } from "./firebase";
 import { collection, addDoc, getDocs, query, orderBy } from "firebase/firestore";
+import { getMockData } from "./data";
 
 export async function getDailyLogs() {
     try {
@@ -14,10 +15,17 @@ export async function getDailyLogs() {
         querySnapshot.forEach((doc) => {
             logs.push({ id: doc.id, ...doc.data() });
         });
+
+        // If no logs in Firestore, return mock data
+        if (logs.length === 0) {
+            return getMockData();
+        }
+
         return logs;
     } catch (error) {
         console.error("Error fetching daily logs: ", error);
-        return [];
+        // If there's an error fetching, return mock data as a fallback
+        return getMockData();
     }
 }
 
@@ -26,9 +34,19 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     const validatedData = dailyLogSchema.parse(data);
 
     const newRecord = {
-        date: new Date().toISOString(), // Use full ISO string for sorting
+        date: new Date().toISOString(),
         ...validatedData
     };
+
+    // Replace comma with dot for numeric fields before saving
+    Object.keys(newRecord).forEach(key => {
+        const fieldKey = key as keyof typeof newRecord;
+        const value = newRecord[fieldKey];
+        if (typeof value === 'string' && !isNaN(parseFloat(value.replace(',', '.')))) {
+            // @ts-ignore
+            newRecord[fieldKey] = value.replace(',', '.');
+        }
+    });
     
     const docRef = await addDoc(collection(db, "dailyLogs"), newRecord);
     console.log("Document written with ID: ", docRef.id);

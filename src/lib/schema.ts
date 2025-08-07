@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-const numericString = z.string().refine(val => val === '' || !isNaN(parseFloat(val)), {
+const numericString = z.string().refine(val => val === '' || !isNaN(parseFloat(val.replace(',', '.'))), {
     message: "Debe ser un número válido",
 }).optional();
 
-const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
+const statusOptions = ['M', 'P', 'L', 'FS'] as const;
 const statusString = z.enum(statusOptions, {
     errorMap: () => ({ message: "Seleccione una opción válida" })
 });
@@ -30,9 +30,12 @@ export const dailyLogSchema = z.object({
   ebac_b1: statusString,
   ebac_b2: statusString,
   ebac_b3: statusString,
+  ebac_b4: statusString,
 
   // EBAP
   ebap_b1: statusString,
+  ebap_b2: statusString,
+  ebap_b3: statusString,
   ebap_b4: statusString,
 
   // Módulos
