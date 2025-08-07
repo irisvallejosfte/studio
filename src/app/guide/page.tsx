@@ -1,8 +1,8 @@
 
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CaudalesTable } from '@/components/caudales-table';
+import { DosingTable } from '@/components/dosing-table';
 
 export const metadata: Metadata = {
     title: 'Guía de Referencia - AquaTrack',
@@ -25,18 +25,11 @@ export default function GuidePage() {
                     <CardHeader>
                         <CardTitle>Tabla de Dosificación de PAC y SODA</CardTitle>
                         <CardDescription>
-                            Valores de referencia para la dosificación.
+                            Valores de referencia para la dosificación. Filtre por caudal.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Image
-                            src="/dosing-table.png"
-                            alt="Tabla de dosificación"
-                            width={1200}
-                            height={800}
-                            className="rounded-lg border"
-                            data-ai-hint="dosing chart"
-                        />
+                        <DosingTable />
                     </CardContent>
                 </Card>
                 <Card>
