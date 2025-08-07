@@ -5,14 +5,14 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { dailyLogSchema } from "@/lib/schema";
 import { DataForm } from "@/components/data-form";
-import { saveDailyLog } from "@/lib/actions";
+import { saveDailyLog, getDailyLogs } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { SpreadsheetPreview } from "@/components/spreadsheet-preview";
+import { highlightAnomalies, HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
+import { AnomalyDialog } from "@/components/anomaly-dialog";
 
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
@@ -51,8 +51,10 @@ const defaultFormValues: DailyLogFormValues = {
 
 export default function DashboardPage() {
   const { toast } = useToast();
-  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
+  const [isAnomalyDialogOpen, setIsAnomalyDialogOpen] = React.useState(false);
+  const [formDataToSave, setFormDataToSave] = React.useState<DailyLogFormValues | null>(null);
 
   const form = useForm<DailyLogFormValues>({
     resolver: zodResolver(dailyLogSchema),
@@ -62,17 +64,65 @@ export default function DashboardPage() {
 
   const watchedData = form.watch();
 
-  const onSubmit = async (data: DailyLogFormValues) => {
+  const handleInitialSubmit = async (data: DailyLogFormValues) => {
+    setIsSubmitting(true);
+    setFormDataToSave(data);
+
+    try {
+      const historicalData = await getDailyLogs();
+      const currentReadings: Record<string, number> = {};
+      
+      Object.keys(data).forEach(key => {
+        const fieldKey = key as keyof DailyLogFormValues;
+        const value = data[fieldKey];
+        if (typeof value === 'string' && !isNaN(parseFloat(value.replace(',', '.')))) {
+            currentReadings[fieldKey] = parseFloat(value.replace(',', '.'));
+        }
+      });
+
+      const historicalReadings = historicalData
+        .map(log => {
+            const numericLog: Record<string, number> = {};
+            Object.keys(log).forEach(key => {
+                const value = (log as any)[key];
+                if (typeof value === 'string' && !isNaN(parseFloat(value))) {
+                    numericLog[key] = parseFloat(value);
+                } else if (typeof value === 'number') {
+                    numericLog[key] = value;
+                }
+            });
+            return numericLog;
+        })
+        .filter(log => Object.keys(log).length > 0);
+
+
+      const result = await highlightAnomalies({ currentReadings, historicalData: historicalReadings });
+      setAnomalyData(result);
+      setIsAnomalyDialogOpen(true);
+
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error de IA",
+        description: error.message || "No se pudo analizar los datos en busca de anomalías.",
+      });
+      // If AI fails, maybe we still allow saving? Or just stop. Let's stop for now.
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConfirmSubmit = async () => {
+    if (!formDataToSave) return;
+    
     setIsSubmitting(true);
     try {
-      const result = await saveDailyLog(data);
+      const result = await saveDailyLog(formDataToSave);
       if (result.success) {
         toast({
           title: "Registro Guardado",
           description: "Sus datos han sido guardados exitosamente.",
         });
         form.reset(defaultFormValues);
-        router.push('/spreadsheet'); 
       } else {
         throw new Error(result.message || "An unknown error occurred");
       }
@@ -84,32 +134,48 @@ export default function DashboardPage() {
       });
     } finally {
       setIsSubmitting(false);
+      setIsAnomalyDialogOpen(false);
+      setAnomalyData(null);
+      setFormDataToSave(null);
     }
   };
 
-  return (
-    <div className="container mx-auto p-4 md:p-8 space-y-8">
-      <header>
-        <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
-          Cargar Datos
-        </h1>
-        <p className="text-muted-foreground">
-          Complete el formulario para añadir un nuevo registro a la planilla.
-        </p>
-      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="flex justify-end p-6 pt-0">
-            <Button type="submit" disabled={isSubmitting} size="lg">
-              {isSubmitting ? "Guardando..." : "Guardar Registro"}
-            </Button>
+  return (
+    <>
+      <div className="container mx-auto p-4 md:p-8 space-y-8">
+        <header>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
+            Cargar Datos
+          </h1>
+          <p className="text-muted-foreground">
+            Complete el formulario para añadir un nuevo registro a la planilla.
+          </p>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <DataForm form={form} onSubmit={form.handleSubmit(handleInitialSubmit)}>
+            <div className="flex justify-end p-6 pt-0">
+              <Button type="submit" disabled={isSubmitting} size="lg">
+                {isSubmitting ? "Analizando..." : "Guardar Registro"}
+              </Button>
+            </div>
+          </DataForm>
+          <div className="hidden lg:block sticky top-8">
+            <SpreadsheetPreview data={watchedData} />
           </div>
-        </DataForm>
-        <div className="hidden lg:block sticky top-8">
-           <SpreadsheetPreview data={watchedData} />
         </div>
       </div>
-    </div>
+      <AnomalyDialog 
+        isOpen={isAnomalyDialogOpen}
+        onClose={() => {
+            setIsAnomalyDialogOpen(false);
+            setIsSubmitting(false);
+        }}
+        onConfirm={handleConfirmSubmit}
+        data={anomalyData}
+        isSubmitting={isSubmitting}
+      />
+    </>
   );
 }
