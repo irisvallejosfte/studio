@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import './globals.css';
 import {
   SidebarProvider,
@@ -77,21 +78,27 @@ export default function RootLayout({
             <SidebarContent>
               <SidebarMenu>
                  <SidebarMenuItem>
-                  <SidebarMenuButton href="/dashboard" tooltip="Cargar Dato">
-                    <Upload />
-                    Cargar Dato
+                  <SidebarMenuButton asChild href="/dashboard" tooltip="Cargar Dato">
+                    <Link href="/dashboard">
+                      <Upload />
+                      Cargar Dato
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                  <SidebarMenuButton href="/spreadsheet" tooltip="Planilla Diaria">
-                    <Sheet />
-                    Planilla Diaria
+                  <SidebarMenuButton asChild href="/spreadsheet" tooltip="Planilla Diaria">
+                    <Link href="/spreadsheet">
+                      <Sheet />
+                      Planilla Diaria
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton href="/guide" tooltip="Guía">
-                    <FileText />
-                    Guía
+                  <SidebarMenuButton asChild href="/guide" tooltip="Guía">
+                    <Link href="/guide">
+                      <FileText />
+                      Guía
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
