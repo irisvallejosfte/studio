@@ -52,6 +52,7 @@ const defaultFormValues: DailyLogFormValues = {
 export default function DashboardPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isConfirming, setIsConfirming] = React.useState(false);
   const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
   const [isAnomalyDialogOpen, setIsAnomalyDialogOpen] = React.useState(false);
   const [formDataToSave, setFormDataToSave] = React.useState<DailyLogFormValues | null>(null);
@@ -98,8 +99,7 @@ export default function DashboardPage() {
 
       const result = await highlightAnomalies({ currentReadings, historicalData: historicalReadings });
       setAnomalyData(result);
-      setIsAnomalyDialogOpen(true);
-
+      
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -108,13 +108,14 @@ export default function DashboardPage() {
       });
     } finally {
         setIsSubmitting(false);
+        setIsAnomalyDialogOpen(true);
     }
   };
 
   const handleConfirmSubmit = async () => {
     if (!formDataToSave) return;
     
-    setIsSubmitting(true);
+    setIsConfirming(true);
     try {
       const result = await saveDailyLog(formDataToSave);
       if (result.success) {
@@ -133,12 +134,18 @@ export default function DashboardPage() {
         description: error.message || "No se pudieron guardar los datos. Inténtelo de nuevo.",
       });
     } finally {
-      setIsSubmitting(false);
+      setIsConfirming(false);
       setIsAnomalyDialogOpen(false);
       setAnomalyData(null);
       setFormDataToSave(null);
     }
   };
+
+  const handleCloseDialog = () => {
+    setIsAnomalyDialogOpen(false);
+    setAnomalyData(null);
+    setFormDataToSave(null);
+  }
 
 
   return (
@@ -168,12 +175,10 @@ export default function DashboardPage() {
       </div>
       <AnomalyDialog 
         isOpen={isAnomalyDialogOpen}
-        onClose={() => {
-            setIsAnomalyDialogOpen(false);
-        }}
+        onClose={handleCloseDialog}
         onConfirm={handleConfirmSubmit}
         data={anomalyData}
-        isSubmitting={isSubmitting}
+        isSubmitting={isConfirming}
       />
     </>
   );
