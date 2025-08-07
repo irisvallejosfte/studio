@@ -51,7 +51,7 @@ export default function RootLayout({
             <SidebarHeader>
               <div className="flex items-center justify-between">
                  <div className="flex items-center gap-2">
-                    <AquaTrackLogo className="size-8 text-primary" />
+                    <Image src="/aquatrack-logo.png" alt="AquaTrack Logo" width={32} height={32} />
                     <span className="text-lg font-semibold">AquaTrack</span>
                   </div>
                   <DropdownMenu>
