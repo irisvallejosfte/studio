@@ -48,9 +48,9 @@ export default function RootLayout({
         <SidebarProvider>
           <Sidebar>
             <SidebarHeader>
-              <div className="flex items-center justify-between">
-                 <div className="p-2">
-                    <Image src="/aquatrack-logo.png" alt="AquaTrack Logo" width={140} height={35} />
+              <div className="flex items-center justify-between p-2">
+                 <div className="font-semibold text-lg">
+                    Planilla de Laboratorio
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -77,9 +77,9 @@ export default function RootLayout({
             <SidebarContent>
               <SidebarMenu>
                  <SidebarMenuItem>
-                  <SidebarMenuButton href="/dashboard" tooltip="Dashboard">
+                  <SidebarMenuButton href="/dashboard" tooltip="Cargar Dato">
                     <Upload />
-                    Dashboard
+                    Cargar Dato
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
