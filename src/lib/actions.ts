@@ -34,18 +34,20 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
   try {
     const validatedData = dailyLogSchema.parse(data);
 
-    const newRecord = {
+    const newRecord: Record<string, any> = {
         ...validatedData,
         date: validatedData.date.toISOString(),
     };
 
-    // Replace comma with dot for numeric fields before saving
+    // Replace comma with dot and handle empty strings for numeric fields before saving
     Object.keys(newRecord).forEach(key => {
         const fieldKey = key as keyof typeof newRecord;
         const value = newRecord[fieldKey];
-        if (typeof value === 'string' && !isNaN(parseFloat(value.replace(',', '.')))) {
-            // @ts-ignore
+        
+        if (typeof value === 'string' && /^-?\d*[,.]?\d+$/.test(value)) {
             newRecord[fieldKey] = value.replace(',', '.');
+        } else if (value === undefined || value === null || value === '') {
+            delete newRecord[fieldKey];
         }
     });
     

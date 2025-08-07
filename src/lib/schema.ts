@@ -2,9 +2,13 @@
 import { z } from 'zod';
 import { parse } from 'date-fns';
 
-const numericString = z.string().refine(val => val === '' || !isNaN(parseFloat(val.replace(',', '.'))), {
-    message: "Debe ser un número válido",
-}).optional();
+const numericString = z.preprocess(
+    (val) => (val === '' ? undefined : val), // Treat empty strings as undefined
+    z.string().refine(val => val === undefined || !isNaN(parseFloat(String(val).replace(',', '.'))), {
+        message: "Debe ser un número válido",
+    }).optional()
+);
+
 
 const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
 const statusString = z.enum(statusOptions, {
