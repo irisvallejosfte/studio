@@ -98,17 +98,15 @@ export default function DashboardPage() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card>
-          <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="flex justify-end mt-8 p-6 pt-0">
-              <Button type="submit" disabled={isSubmitting} size="lg">
-                {isSubmitting ? "Enviando..." : "Enviar Registro"}
-              </Button>
-            </div>
-          </DataForm>
-        </Card>
-        <div className="hidden lg:block">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="flex justify-end p-6 pt-0">
+            <Button type="submit" disabled={isSubmitting} size="lg">
+              {isSubmitting ? "Guardando..." : "Guardar Registro"}
+            </Button>
+          </div>
+        </DataForm>
+        <div className="hidden lg:block sticky top-8">
            <SpreadsheetPreview data={watchedData} />
         </div>
       </div>

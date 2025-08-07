@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { dailyLogSchema } from '@/lib/schema';
 import { Separator } from './ui/separator';
 import { cn } from '@/lib/utils';
@@ -65,10 +65,13 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
   
   return (
     <Form {...form}>
-      <form onSubmit={onSubmit} className="space-y-8">
-            <CardHeader><CardTitle>Registro de Datos</CardTitle></CardHeader>
+      <form onSubmit={onSubmit} className="space-y-6">
+        <Card>
+            <CardHeader>
+                <CardTitle>Registro de Datos</CardTitle>
+            </CardHeader>
             <CardContent className="space-y-6">
-                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                      <FormField
                         control={form.control}
                         name="date"
@@ -163,38 +166,42 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                 
                 <Separator />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <FormSection title="Agua Cruda" fields={formFieldsConfig.aguaCruda} form={form} />
                     <FormSection title="Agua CAF" fields={formFieldsConfig.aguaCAF} form={form} />
                     <FormSection title="Dosificación PAC" fields={formFieldsConfig.dosificacion_pac} form={form} />
                     <FormSection title="Dosificación SODA" fields={formFieldsConfig.dosificacion_soda} form={form} />
                 </div>
 
-                <Separator />
+            </CardContent>
+        </Card>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                   <BombaSection title="EBAC" fields={['b1', 'b2', 'b3', 'b4']} prefix="ebac" form={form} />
-                   <BombaSection title="EBAP" fields={['b1', 'b2', 'b3', 'b4']} prefix="ebap" form={form} />
-                </div>
-                
-                <Separator />
-
-                <Card>
-                    <CardHeader><CardTitle>Control de Filtros</CardTitle></CardHeader>
-                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <ModuleSection title="Módulo A" prefix="moduloA" form={form} />
-                        <ModuleSection title="Módulo B" prefix="moduloB" form={form} />
-                    </CardContent>
-                </Card>
-                
-                <Separator />
-
+        <Card>
+            <CardHeader>
+                <CardTitle>Estado de Bombas</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <BombaSection title="EBAC" fields={['B1', 'B2', 'B3', 'B4']} prefix="ebac" form={form} />
+                <BombaSection title="EBAP" fields={['B1', 'B2', 'B3', 'B4']} prefix="ebap" form={form} />
+            </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader><CardTitle>Control de Filtros</CardTitle></CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <ModuleSection title="Módulo A" prefix="moduloA" form={form} />
+                <ModuleSection title="Módulo B" prefix="moduloB" form={form} />
+            </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader><CardTitle>Observaciones</CardTitle></CardHeader>
+            <CardContent>
                 <FormField
                     control={form.control}
                     name="observaciones"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Observaciones</FormLabel>
                         <FormControl>
                             <Textarea
                             placeholder="Añada cualquier observación relevante del día..."
@@ -206,8 +213,9 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                         </FormItem>
                     )}
                 />
-
             </CardContent>
+        </Card>
+
         {children}
       </form>
     </Form>
@@ -217,7 +225,7 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
 function FormSection({ title, fields, form }: { title: string, fields: readonly {name: any, label: string}[], form: UseFormReturn<any> }) {
     return (
         <div className="space-y-4">
-            <h3 className="font-medium text-lg">{title}</h3>
+            <h3 className="font-medium">{title}</h3>
             {fields.map((f) => (
                 <FormField
                     key={f.name}
@@ -225,9 +233,9 @@ function FormSection({ title, fields, form }: { title: string, fields: readonly 
                     name={f.name}
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>{f.label}</FormLabel>
+                            <FormLabel className="text-xs text-muted-foreground">{f.label}</FormLabel>
                             <FormControl>
-                                <Input type="text" placeholder={`Valor para ${f.label}`} {...field} />
+                                <Input type="text" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -251,25 +259,25 @@ const selectOptions = [
 
 function BombaSection({ title, fields, prefix, form }: { title: string, fields: string[], prefix: "ebac" | "ebap", form: UseFormReturn<any> }) {
     return (
-        <Card>
-            <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+            <h3 className="font-medium mb-2">{title}</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {fields.map(field => (
                      <FormField
-                        key={`${prefix}_${field}`}
+                        key={`${prefix}_${field.toLowerCase()}`}
                         control={form.control}
-                        name={`${prefix}_${field}` as const}
+                        name={`${prefix}_${field.toLowerCase()}` as const}
                         render={({ field: formField }) => {
                             return (
                                 <FormItem>
-                                    <FormLabel>{field.toUpperCase()}</FormLabel>
+                                    <FormLabel>{field}</FormLabel>
                                     <Select onValueChange={formField.onChange} defaultValue={formField.value}>
                                         <FormControl>
                                             <SelectTrigger className={cn(
-                                                formField.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
-                                                formField.value === 'D' && 'bg-red-100 dark:bg-red-900 border-red-500',
-                                                formField.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500',
-                                                formField.value === 'FS' && 'bg-gray-400 dark:bg-gray-700 border-gray-600',
+                                                (formField.value === 'M' || formField.value === 'P' || formField.value === 'R') && 'bg-green-100 dark:bg-green-900 border-green-500 text-green-800 dark:text-green-200',
+                                                formField.value === 'D' && 'bg-red-100 dark:bg-red-900 border-red-500 text-red-800 dark:text-red-200',
+                                                formField.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500 text-blue-800 dark:text-blue-200',
+                                                (formField.value === 'FS' || formField.value === '0') && 'bg-gray-200 dark:bg-gray-700 border-gray-400',
                                             )}>
                                                 <SelectValue placeholder="Estado" />
                                             </SelectTrigger>
@@ -288,8 +296,8 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
                         }}
                     />
                 ))}
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 }
 
@@ -297,7 +305,7 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
 function ModuleSection({ title, prefix, form }: { title: string, prefix: "moduloA" | "moduloB", form: UseFormReturn<any> }) {
   return (
     <div className="space-y-4">
-      <h3 className="font-medium text-lg">{title}</h3>
+      <h3 className="font-medium">{title}</h3>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {['1', '2', '3', '4'].map(num => (
           <FormField
@@ -311,10 +319,10 @@ function ModuleSection({ title, prefix, form }: { title: string, prefix: "modulo
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                         <SelectTrigger className={cn(
-                           field.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
-                           field.value === 'D' && 'bg-red-100 dark:bg-red-900 border-red-500',
-                           field.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500',
-                           field.value === 'FS' && 'bg-gray-400 dark:bg-gray-700 border-gray-600',
+                           (field.value === 'M' || field.value === 'P' || field.value === 'R') && 'bg-green-100 dark:bg-green-900 border-green-500 text-green-800 dark:text-green-200',
+                           field.value === 'D' && 'bg-red-100 dark:bg-red-900 border-red-500 text-red-800 dark:text-red-200',
+                           field.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500 text-blue-800 dark:text-blue-200',
+                           (field.value === 'FS' || field.value === '0') && 'bg-gray-200 dark:bg-gray-700 border-gray-400',
                         )}>
                             <SelectValue placeholder="Estado" />
                         </SelectTrigger>
