@@ -56,7 +56,6 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={onSubmit} className="space-y-8">
-        <Card>
             <CardHeader><CardTitle>Registro de Datos</CardTitle></CardHeader>
             <CardContent className="space-y-6">
                 <FormField
@@ -119,7 +118,6 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                 />
 
             </CardContent>
-        </Card>
         {children}
       </form>
     </Form>

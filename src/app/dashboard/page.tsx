@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRouter } from 'next/navigation';
@@ -9,8 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { dailyLogSchema } from "@/lib/schema";
 import { DataForm } from "@/components/data-form";
 import { saveDailyLog } from "@/lib/actions";
-import { SpreadsheetPreview } from "@/components/spreadsheet-preview";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
@@ -52,8 +52,6 @@ export default function DashboardPage() {
     mode: 'onChange',
   });
 
-  const watchedData = useWatch({ control: form.control });
-
   const onSubmit = async (data: DailyLogFormValues) => {
     setIsSubmitting(true);
     try {
@@ -83,27 +81,22 @@ export default function DashboardPage() {
     <div className="container mx-auto p-4 md:p-8">
       <header className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
-          Dashboard
+          Cargar Datos
         </h1>
         <p className="text-muted-foreground">
-          Cargue datos y vea la planilla actualizada en tiempo real.
+          Complete el formulario para añadir un nuevo registro a la planilla.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div>
-          <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="flex justify-end mt-8">
-              <Button type="submit" disabled={isSubmitting} size="lg">
-                {isSubmitting ? "Enviando..." : "Enviar Registro"}
-              </Button>
-            </div>
-          </DataForm>
-        </div>
-        <div>
-          <SpreadsheetPreview data={watchedData} />
-        </div>
-      </div>
+      <Card className="max-w-4xl mx-auto">
+        <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="flex justify-end mt-8 p-6 pt-0">
+            <Button type="submit" disabled={isSubmitting} size="lg">
+              {isSubmitting ? "Enviando..." : "Enviar Registro"}
+            </Button>
+          </div>
+        </DataForm>
+      </Card>
     </div>
   );
 }
