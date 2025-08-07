@@ -154,7 +154,7 @@ const selectOptions = [
     { value: 'M', label: 'Marcha', color: 'bg-green-500' },
     { value: 'P', label: 'Parada', color: 'bg-red-500' },
     { value: 'L', label: 'Lavado', color: 'bg-sky-500' },
-    { value: 'FS', label: 'Fuera de Servicio', color: 'bg-gray-500' },
+    { value: 'FS', label: 'FS', color: 'bg-gray-500' },
 ] as const;
 
 
