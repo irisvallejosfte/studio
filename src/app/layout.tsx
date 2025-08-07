@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import './globals.css';
 import {
   SidebarProvider,
@@ -10,8 +11,17 @@ import {
   SidebarMenuButton,
   SidebarInset,
 } from '@/components/ui/sidebar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Toaster } from '@/components/ui/toaster';
-import { Upload, Sheet, FileText } from 'lucide-react';
+import { Upload, Sheet, FileText, UserPlus, LogOut } from 'lucide-react';
 import { AquaTrackLogo } from '@/components/icons';
 
 export const metadata: Metadata = {
@@ -39,9 +49,31 @@ export default function RootLayout({
         <SidebarProvider>
           <Sidebar>
             <SidebarHeader>
-              <div className="flex items-center gap-2">
-                <AquaTrackLogo className="size-8 text-primary" />
-                <span className="text-lg font-semibold">AquaTrack</span>
+              <div className="flex items-center justify-between">
+                 <div className="flex items-center gap-2">
+                    <AquaTrackLogo className="size-8 text-primary" />
+                    <span className="text-lg font-semibold">AquaTrack</span>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                       <Avatar className="h-8 w-8 cursor-pointer">
+                        <AvatarImage src="/user-avatar.png" alt="User" />
+                        <AvatarFallback>SP</AvatarFallback>
+                      </Avatar>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent side="right" align="start">
+                      <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem>
+                        <UserPlus className="mr-2 h-4 w-4" />
+                        <span>Agregar Cuenta</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Cerrar Sesión</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
               </div>
             </SidebarHeader>
             <SidebarContent>
