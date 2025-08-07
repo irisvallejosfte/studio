@@ -22,7 +22,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Toaster } from '@/components/ui/toaster';
 import { Upload, Sheet, FileText, UserPlus, LogOut } from 'lucide-react';
-import { AquaTrackLogo } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'AquaTrack',
@@ -50,9 +49,8 @@ export default function RootLayout({
           <Sidebar>
             <SidebarHeader>
               <div className="flex items-center justify-between">
-                 <div className="flex items-center gap-2">
-                    <Image src="/aquatrack-logo.png" alt="AquaTrack Logo" width={32} height={32} />
-                    <span className="text-lg font-semibold">AquaTrack</span>
+                 <div className="p-2">
+                    <Image src="/aquatrack-logo.png" alt="AquaTrack Logo" width={140} height={35} />
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
