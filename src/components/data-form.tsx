@@ -168,29 +168,37 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
                         key={`${prefix}_${field}`}
                         control={form.control}
                         name={`${prefix}_${field}` as const}
-                        render={({ field: formField }) => (
-                            <FormItem>
-                                <FormLabel>{field.toUpperCase()}</FormLabel>
-                                <Select onValueChange={formField.onChange} defaultValue={formField.value}>
-                                    <FormControl>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Estado" />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {selectOptions.map(option => (
-                                            <SelectItem key={option.value} value={option.value}>
-                                                <div className="flex items-center gap-2">
-                                                    <span className={cn("inline-block w-3 h-3 rounded-full", option.color)}></span>
-                                                    <span>{option.label}</span>
-                                                </div>
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )}
+                        render={({ field: formField }) => {
+                            const selectedOption = selectOptions.find(o => o.value === formField.value);
+                            return (
+                                <FormItem>
+                                    <FormLabel>{field.toUpperCase()}</FormLabel>
+                                    <Select onValueChange={formField.onChange} defaultValue={formField.value}>
+                                        <FormControl>
+                                            <SelectTrigger className={cn(
+                                                selectedOption?.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
+                                                selectedOption?.value === 'P' && 'bg-red-100 dark:bg-red-900 border-red-500',
+                                                selectedOption?.value === 'L' && 'bg-sky-100 dark:bg-sky-900 border-sky-500',
+                                                selectedOption?.value === 'FS' && 'bg-gray-100 dark:bg-gray-900 border-gray-500'
+                                            )}>
+                                                <SelectValue placeholder="Estado" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {selectOptions.map(option => (
+                                                <SelectItem key={option.value} value={option.value}>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className={cn("inline-block w-3 h-3 rounded-full", option.color)}></span>
+                                                        <span>{option.label}</span>
+                                                    </div>
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )
+                        }}
                     />
                 ))}
             </CardContent>
@@ -200,41 +208,49 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
 
 
 function ModuleSection({ title, prefix, form }: { title: string, prefix: "moduloA" | "moduloB", form: UseFormReturn<any> }) {
-    return (
-      <div className="space-y-4">
-        <h3 className="font-medium text-lg">{title}</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {['1', '2', '3', '4'].map(num => (
-            <FormField
-              key={`${prefix}_${num}`}
-              control={form.control}
-              name={`${prefix}_${num}` as const}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{num}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Estado" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {selectOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          <div className="flex items-center gap-2">
-                            <span className={cn("inline-block w-3 h-3 rounded-full", option.color)}></span>
-                            <span>{option.label}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          ))}
-        </div>
+  return (
+    <div className="space-y-4">
+      <h3 className="font-medium text-lg">{title}</h3>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {['1', '2', '3', '4'].map(num => (
+          <FormField
+            key={`${prefix}_${num}`}
+            control={form.control}
+            name={`${prefix}_${num}` as const}
+            render={({ field }) => {
+                const selectedOption = selectOptions.find(o => o.value === field.value);
+                return (
+                    <FormItem>
+                    <FormLabel>{num}</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                        <SelectTrigger className={cn(
+                            selectedOption?.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
+                            selectedOption?.value === 'P' && 'bg-red-100 dark:bg-red-900 border-red-500',
+                            selectedOption?.value === 'L' && 'bg-sky-100 dark:bg-sky-900 border-sky-500',
+                            selectedOption?.value === 'FS' && 'bg-gray-100 dark:bg-gray-900 border-gray-500'
+                        )}>
+                            <SelectValue placeholder="Estado" />
+                        </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                        {selectOptions.map(option => (
+                            <SelectItem key={option.value} value={option.value}>
+                            <div className="flex items-center gap-2">
+                                <span className={cn("inline-block w-3 h-3 rounded-full", option.color)}></span>
+                                <span>{option.label}</span>
+                            </div>
+                            </SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                    </FormItem>
+                )
+            }}
+          />
+        ))}
       </div>
-    );
+    </div>
+  );
 }
