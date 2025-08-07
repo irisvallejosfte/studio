@@ -11,7 +11,7 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toaster';
-import { LayoutDashboard, Sheet, FileText, Upload } from 'lucide-react';
+import { Upload, Sheet, FileText } from 'lucide-react';
 import { AquaTrackLogo } from '@/components/icons';
 
 export const metadata: Metadata = {
@@ -48,14 +48,8 @@ export default function RootLayout({
               <SidebarMenu>
                  <SidebarMenuItem>
                   <SidebarMenuButton href="/dashboard" tooltip="Dashboard">
-                    <LayoutDashboard />
-                    Dashboard
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton href="/" tooltip="Cargar Datos">
                     <Upload />
-                    Cargar Datos
+                    Dashboard
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                  <SidebarMenuItem>

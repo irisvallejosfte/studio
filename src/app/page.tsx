@@ -1,96 +1,14 @@
 "use client";
 
-import * as React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { dailyLogSchema } from "@/lib/schema";
-import { DataForm } from "@/components/data-form";
-import { saveDailyLog } from "@/lib/actions";
-
-type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
-
-const defaultFormValues: DailyLogFormValues = {
-  hora: '',
-  aguaCruda_caudal: '',
-  aguaCruda_turbidez: '',
-  aguaCruda_pH: '',
-  aguaCruda_temperatura: '',
-  aguaCAF_turbidez: '',
-  aguaCAF_pH: '',
-  aguaCAF_cloro: '',
-  dosificacion_pac_ml_seg: '',
-  dosificacion_pac_ppm: '',
-  ebac_b1: 'M',
-  ebac_b2: 'M',
-  ebac_b3: 'M',
-  ebap_b1: 'M',
-  ebap_b4: 'M',
-  moduloA_1: 'M',
-  moduloA_2: 'M',
-  moduloA_3: 'M',
-  moduloA_4: 'M',
-  moduloB_1: 'M',
-  moduloB_2: 'M',
-  moduloB_3: 'M',
-  moduloB_4: 'M',
-  observaciones: "",
-};
-
-export default function CargarDatosPage() {
-  const { toast } = useToast();
+export default function HomePage() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = React.useState(false);
 
-  const form = useForm<DailyLogFormValues>({
-    resolver: zodResolver(dailyLogSchema),
-    defaultValues: defaultFormValues,
-  });
+  useEffect(() => {
+    router.replace('/dashboard');
+  }, [router]);
 
-  const onSubmit = async (data: DailyLogFormValues) => {
-    setIsLoading(true);
-    try {
-      await saveDailyLog(data);
-      toast({
-        title: "Registro Guardado",
-        description: "Sus datos han sido guardados exitosamente.",
-      });
-      form.reset(defaultFormValues);
-      router.refresh(); // Refresh server components to show new data
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error al Guardar",
-        description: "No se pudieron guardar los datos. Inténtelo de nuevo.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  
-  return (
-    <div className="container mx-auto p-4 md:p-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
-          Cargar Datos en Planilla
-        </h1>
-        <p className="text-muted-foreground">
-          Complete todos los campos del formulario para añadir una nueva fila a la planilla.
-        </p>
-      </header>
-
-      <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="flex justify-end mt-8">
-          <Button type="submit" disabled={isLoading} size="lg">
-            {isLoading ? "Enviando..." : "Enviar Registro"}
-          </Button>
-        </div>
-      </DataForm>
-    </div>
-  );
+  return null;
 }
