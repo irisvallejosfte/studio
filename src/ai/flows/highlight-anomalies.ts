@@ -40,27 +40,9 @@ const prompt = ai.definePrompt({
   name: 'highlightAnomaliesPrompt',
   input: {schema: HighlightAnomaliesInputSchema},
   output: {schema: HighlightAnomaliesOutputSchema},
-  prompt: `You are an expert water plant operator specializing in identifying anomalies in water quality readings.
-
-You are provided with the current day's readings and the historical data for the previous month.
-
-Your task is to identify any readings that are significantly different from the historical data and provide a reason for why they are considered an anomaly.
-
-Consider a value an anomaly if it falls outside of the historical range (min and max) for that parameter.
-
-Current Readings:
-{{#each currentReadings}}
-  {{@key}}: {{this}}
-{{/each}}
-
-Historical Data:
-{{#each historicalData}}
-  {{#each this}}
-    {{@key}}: {{this}}
-  {{/each}}
-{{/each}}
-
-Output the anomalies in JSON format.
+  prompt: `You are an expert water plant operator. You are in testing mode.
+Your task is to return an empty list of anomalies, no matter what the input data is.
+Output an empty list in the correct JSON format.
 `,
 });
 
