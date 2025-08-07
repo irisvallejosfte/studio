@@ -83,90 +83,88 @@ export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
             </Table>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-             {/* EBAC / EBAP */}
-            <div className="md:col-span-1">
-                <div className="grid grid-cols-2 gap-x-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="bg-muted/50"><TableHead colSpan={4} className="text-center font-bold border-b">EBAC</TableHead></TableRow>
-                            <TableRow className="bg-muted/50"><TableHead>HS</TableHead><TableHead>B1</TableHead><TableHead>B2</TableHead><TableHead>B3</TableHead><TableHead>B4</TableHead></TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {ebacHours.map(hour => (
-                                <TableRow key={`ebac-${hour}`}>
-                                    <TableCell className="font-semibold">{hour}</TableCell>
-                                    <TableCell>{getValueForHour(hour, 'ebac_b1', data)}</TableCell>
-                                    <TableCell>{getValueForHour(hour, 'ebac_b2', data)}</TableCell>
-                                    <TableCell>{getValueForHour(hour, 'ebac_b3', data)}</TableCell>
-                                    <TableCell>{getValueForHour(hour, 'ebac_b4', data)}</TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="bg-muted/50"><TableHead colSpan={4} className="text-center font-bold border-b">EBAP</TableHead></TableRow>
-                            <TableRow className="bg-muted/50"><TableHead>HS</TableHead><TableHead>B1</TableHead><TableHead>B2</TableHead><TableHead>B3</TableHead><TableHead>B4</TableHead></TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {ebacHours.map(hour => (
-                                <TableRow key={`ebap-${hour}`}>
-                                    <TableCell className="font-semibold">{hour}</TableCell>
-                                    <TableCell>{getValueForHour(hour, 'ebap_b1', data)}</TableCell>
-                                    <TableCell>{getValueForHour(hour, 'ebap_b2', data)}</TableCell>
-                                    <TableCell>{getValueForHour(hour, 'ebap_b3', data)}</TableCell>
-                                    <TableCell>{getValueForHour(hour, 'ebap_b4', data)}</TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
-            </div>
-
-            {/* Modulos & Observaciones */}
-            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Table>
-                     <TableHeader>
-                        <TableRow className="bg-muted/50"><TableHead colSpan={4} className="text-center font-bold border-b">MODULO A FILTROS</TableHead></TableRow>
-                        <TableRow className="bg-muted/50"><TableHead>1</TableHead><TableHead>2</TableHead><TableHead>3</TableHead><TableHead>4</TableHead></TableRow>
-                    </TableHeader>
-                    <TableBody>
-                         {hours.map(hour => (
-                            <TableRow key={`modA-${hour}`}>
-                                <TableCell>{getValueForHour(hour, 'moduloA_1', data)}</TableCell>
-                                <TableCell>{getValueForHour(hour, 'moduloA_2', data)}</TableCell>
-                                <TableCell>{getValueForHour(hour, 'moduloA_3', data)}</TableCell>
-                                <TableCell>{getValueForHour(hour, 'moduloA_4', data)}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-                 <Table>
-                     <TableHeader>
-                        <TableRow className="bg-muted/50"><TableHead colSpan={4} className="text-center font-bold border-b">MODULO B FILTROS</TableHead></TableRow>
-                        <TableRow className="bg-muted/50"><TableHead>1</TableHead><TableHead>2</TableHead><TableHead>3</TableHead><TableHead>4</TableHead></TableRow>
-                    </TableHeader>
-                    <TableBody>
-                         {hours.map(hour => (
-                            <TableRow key={`modB-${hour}`}>
-                                <TableCell>{getValueForHour(hour, 'moduloB_1', data)}</TableCell>
-                                <TableCell>{getValueForHour(hour, 'moduloB_2', data)}</TableCell>
-                                <TableCell>{getValueForHour(hour, 'moduloB_3', data)}</TableCell>
-                                <TableCell>{getValueForHour(hour, 'moduloB_4', data)}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-                <div className="md:col-span-2">
-                    <h4 className="font-bold mb-1">OBSERVACIONES:</h4>
-                    <div className="border rounded-md p-2 min-h-[100px] text-sm whitespace-pre-wrap">
-                        {data.observaciones}
-                    </div>
-                </div>
-            </div>
+        {/* EBAC / EBAP */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <Table>
+                <TableHeader>
+                    <TableRow className="bg-muted/50"><TableHead colSpan={5} className="text-center font-bold border-b">EBAC</TableHead></TableRow>
+                    <TableRow className="bg-muted/50"><TableHead>HS</TableHead><TableHead>B1</TableHead><TableHead>B2</TableHead><TableHead>B3</TableHead><TableHead>B4</TableHead></TableRow>
+                </TableHeader>
+                <TableBody>
+                    {ebacHours.map(hour => (
+                        <TableRow key={`ebac-${hour}`}>
+                            <TableCell className="font-semibold">{hour}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'ebac_b1', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'ebac_b2', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'ebac_b3', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'ebac_b4', data)}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+            <Table>
+                <TableHeader>
+                    <TableRow className="bg-muted/50"><TableHead colSpan={5} className="text-center font-bold border-b">EBAP</TableHead></TableRow>
+                    <TableRow className="bg-muted/50"><TableHead>HS</TableHead><TableHead>B1</TableHead><TableHead>B2</TableHead><TableHead>B3</TableHead><TableHead>B4</TableHead></TableRow>
+                </TableHeader>
+                <TableBody>
+                    {ebacHours.map(hour => (
+                        <TableRow key={`ebap-${hour}`}>
+                            <TableCell className="font-semibold">{hour}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'ebap_b1', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'ebap_b2', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'ebap_b3', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'ebap_b4', data)}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
         </div>
         
+        {/* Modulos */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Table>
+                 <TableHeader>
+                    <TableRow className="bg-muted/50"><TableHead colSpan={4} className="text-center font-bold border-b">MODULO A FILTROS</TableHead></TableRow>
+                    <TableRow className="bg-muted/50"><TableHead>1</TableHead><TableHead>2</TableHead><TableHead>3</TableHead><TableHead>4</TableHead></TableRow>
+                </TableHeader>
+                <TableBody>
+                     {hours.map(hour => (
+                        <TableRow key={`modA-${hour}`}>
+                            <TableCell>{getValueForHour(hour, 'moduloA_1', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'moduloA_2', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'moduloA_3', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'moduloA_4', data)}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+             <Table>
+                 <TableHeader>
+                    <TableRow className="bg-muted/50"><TableHead colSpan={4} className="text-center font-bold border-b">MODULO B FILTROS</TableHead></TableRow>
+                    <TableRow className="bg-muted/50"><TableHead>1</TableHead><TableHead>2</TableHead><TableHead>3</TableHead><TableHead>4</TableHead></TableRow>
+                </TableHeader>
+                <TableBody>
+                     {hours.map(hour => (
+                        <TableRow key={`modB-${hour}`}>
+                            <TableCell>{getValueForHour(hour, 'moduloB_1', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'moduloB_2', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'moduloB_3', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'moduloB_4', data)}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </div>
+        
+        {/* Observaciones */}
+        <div>
+            <h4 className="font-bold mb-1">OBSERVACIONES:</h4>
+            <div className="border rounded-md p-2 min-h-[100px] text-sm whitespace-pre-wrap">
+                {data.observaciones}
+            </div>
+        </div>
+
       </CardContent>
     </Card>
   );
