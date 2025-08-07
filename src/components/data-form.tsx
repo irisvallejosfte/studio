@@ -150,9 +150,12 @@ function FormSection({ title, fields, form }: { title: string, fields: readonly 
 
 const selectOptions = [
     { value: 'M', label: 'Marcha' },
-    { value: 'P', label: 'Parada' },
+    { value: 'P', label: 'Purgado' },
+    { value: 'D', label: 'Detenido' },
+    { value: 'R', label: 'Remoto' },
     { value: 'L', label: 'Lavado' },
-    { value: 'FS', label: 'FS' },
+    { value: '0', label: 'Local' },
+    { value: 'FS', label: 'Fuera de Servicio' },
 ] as const;
 
 
@@ -174,6 +177,8 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
                                         <FormControl>
                                             <SelectTrigger className={cn(
                                                 formField.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
+                                                formField.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500',
+                                                formField.value === 'FS' && 'bg-gray-400 dark:bg-gray-700 border-gray-600',
                                             )}>
                                                 <SelectValue placeholder="Estado" />
                                             </SelectTrigger>
@@ -215,7 +220,9 @@ function ModuleSection({ title, prefix, form }: { title: string, prefix: "modulo
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                         <SelectTrigger className={cn(
-                            field.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
+                           formField.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
+                           formField.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500',
+                           formField.value === 'FS' && 'bg-gray-400 dark:bg-gray-700 border-gray-600',
                         )}>
                             <SelectValue placeholder="Estado" />
                         </SelectTrigger>

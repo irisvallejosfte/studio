@@ -4,7 +4,7 @@ const numericString = z.string().refine(val => val === '' || !isNaN(parseFloat(v
     message: "Debe ser un número válido",
 }).optional();
 
-const statusOptions = ['M', 'P', 'L', 'FS'] as const;
+const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
 const statusString = z.enum(statusOptions, {
     errorMap: () => ({ message: "Seleccione una opción válida" })
 });
