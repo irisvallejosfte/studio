@@ -173,7 +173,7 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
                             return (
                                 <FormItem>
                                     <FormLabel>{field.toUpperCase()}</FormLabel>
-                                    <Select onValueChange={formField.onChange} defaultValue={formField.value}>
+                                    <Select onValuechange={formField.onChange} defaultValue={formField.value}>
                                         <FormControl>
                                             <SelectTrigger className={cn(
                                                 formField.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
@@ -220,9 +220,9 @@ function ModuleSection({ title, prefix, form }: { title: string, prefix: "modulo
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                         <SelectTrigger className={cn(
-                           formField.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
-                           formField.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500',
-                           formField.value === 'FS' && 'bg-gray-400 dark:bg-gray-700 border-gray-600',
+                           field.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500',
+                           field.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500',
+                           field.value === 'FS' && 'bg-gray-400 dark:bg-gray-700 border-gray-600',
                         )}>
                             <SelectValue placeholder="Estado" />
                         </SelectTrigger>
