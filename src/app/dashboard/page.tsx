@@ -59,10 +59,10 @@ export default function DashboardPage() {
       if (result.success) {
         toast({
           title: "Registro Guardado",
-          description: "Sus datos han sido guardados exitosamente.",
+          description: "Sus datos han sido guardados exitosamente en la base de datos.",
         });
         form.reset(defaultFormValues);
-        router.push('/spreadsheet');
+        router.push('/spreadsheet'); 
       } else {
         throw new Error(result.message || "An unknown error occurred");
       }

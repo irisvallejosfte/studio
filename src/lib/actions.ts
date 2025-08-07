@@ -2,13 +2,23 @@
 
 import { z } from "zod";
 import { dailyLogSchema } from "./schema";
-import { historicalData } from "./data";
 import { revalidatePath } from "next/cache";
+import { db } from "./firebase";
+import { collection, addDoc, getDocs, query, orderBy } from "firebase/firestore";
 
 export async function getDailyLogs() {
-    // In a real application, you would fetch from a database.
-    // Here, we're returning the in-memory array.
-    return Promise.resolve(historicalData);
+    try {
+        const q = query(collection(db, "dailyLogs"), orderBy("date", "desc"));
+        const querySnapshot = await getDocs(q);
+        const logs: any[] = [];
+        querySnapshot.forEach((doc) => {
+            logs.push({ id: doc.id, ...doc.data() });
+        });
+        return logs;
+    } catch (error) {
+        console.error("Error fetching daily logs: ", error);
+        return [];
+    }
 }
 
 export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
@@ -16,22 +26,14 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     const validatedData = dailyLogSchema.parse(data);
 
     const newRecord = {
-        date: new Date().toISOString().split('T')[0], // Get date in YYYY-MM-DD format
+        date: new Date().toISOString(), // Use full ISO string for sorting
         ...validatedData
     };
     
-    // In a real application, you would insert into a database.
-    // Here, we're pushing to an in-memory array to simulate persistence.
-    historicalData.unshift(newRecord); // Add to the beginning of the array
+    const docRef = await addDoc(collection(db, "dailyLogs"), newRecord);
+    console.log("Document written with ID: ", docRef.id);
 
-    console.log("Saving data (simulation):", newRecord);
-    console.log("Current historical data count:", historicalData.length);
-
-    // Revalidate the path to show the new data
     revalidatePath('/spreadsheet');
-
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 500));
 
     return { success: true, message: "Data saved successfully." };
   } catch (error) {
