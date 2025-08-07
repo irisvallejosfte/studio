@@ -1,7 +1,7 @@
 
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { FileText } from 'lucide-react';
 
 export const metadata: Metadata = {
     title: 'Guía - AquaTrack',
@@ -21,16 +21,20 @@ export default function GuidePage() {
             </header>
             <Card>
                 <CardHeader>
-                    <CardTitle>Guía de Referencia</CardTitle>
+                    <CardTitle>Tabla de Dosificación de PAC y SODA</CardTitle>
                     <CardDescription>
-                        Aquí puede añadir o mostrar guías en formato PDF o de texto.
+                        Referencia rápida para las dosis en p.p.m de PAC y SODA.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-64 border-2 border-dashed rounded-lg">
-                        <FileText className="size-12 mb-4" />
-                        <p>El contenido de la guía aparecerá aquí.</p>
-                        <p className="text-xs mt-2">Actualmente esta sección es un marcador de posición.</p>
+                    <div className="w-full overflow-hidden rounded-lg border">
+                       <Image
+                         src="/guide.jpg"
+                         alt="Tabla de dosificación"
+                         width={1200}
+                         height={800}
+                         className="w-full h-auto"
+                         />
                     </div>
                 </CardContent>
             </Card>
