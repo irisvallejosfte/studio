@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { dailyLogSchema } from "./schema";
 import { historicalData } from "./data";
+import { revalidatePath } from "next/cache";
 
 export async function getDailyLogs() {
     // In a real application, you would fetch from a database.
@@ -26,6 +27,8 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     console.log("Saving data (simulation):", newRecord);
     console.log("Current historical data count:", historicalData.length);
 
+    // Revalidate the path to show the new data
+    revalidatePath('/spreadsheet');
 
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 500));

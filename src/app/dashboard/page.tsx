@@ -5,13 +5,12 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRouter } from 'next/navigation';
-
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { dailyLogSchema } from "@/lib/schema";
 import { DataForm } from "@/components/data-form";
 import { saveDailyLog } from "@/lib/actions";
 import { SpreadsheetPreview } from "@/components/spreadsheet-preview";
+import { Button } from "@/components/ui/button";
 
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
@@ -45,33 +44,38 @@ const defaultFormValues: DailyLogFormValues = {
 export default function DashboardPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<DailyLogFormValues>({
     resolver: zodResolver(dailyLogSchema),
     defaultValues: defaultFormValues,
+    mode: 'onChange',
   });
 
   const watchedData = useWatch({ control: form.control });
 
   const onSubmit = async (data: DailyLogFormValues) => {
-    setIsLoading(true);
+    setIsSubmitting(true);
     try {
-      await saveDailyLog(data);
+      const result = await saveDailyLog(data);
+      if (result.success) {
+        toast({
+          title: "Registro Guardado",
+          description: "Sus datos han sido guardados exitosamente.",
+        });
+        form.reset(defaultFormValues);
+        router.push('/spreadsheet');
+      } else {
+        throw new Error(result.message || "An unknown error occurred");
+      }
+    } catch (error: any) {
       toast({
-        title: "Registro Guardado",
-        description: "Sus datos han sido guardados exitosamente.",
-      });
-      form.reset(defaultFormValues);
-      router.refresh(); 
-    } catch (error) {
-       toast({
         variant: "destructive",
         title: "Error al Guardar",
-        description: "No se pudieron guardar los datos. Inténtelo de nuevo.",
+        description: error.message || "No se pudieron guardar los datos. Inténtelo de nuevo.",
       });
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -88,16 +92,16 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div>
-            <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
-                <div className="flex justify-end mt-8">
-                <Button type="submit" disabled={isLoading} size="lg">
-                    {isLoading ? "Enviando..." : "Enviar Registro"}
-                </Button>
-                </div>
-            </DataForm>
+          <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
+            <div className="flex justify-end mt-8">
+              <Button type="submit" disabled={isSubmitting} size="lg">
+                {isSubmitting ? "Enviando..." : "Enviar Registro"}
+              </Button>
+            </div>
+          </DataForm>
         </div>
         <div>
-            <SpreadsheetPreview data={watchedData} />
+          <SpreadsheetPreview data={watchedData} />
         </div>
       </div>
     </div>
