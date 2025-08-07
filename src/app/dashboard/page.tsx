@@ -106,8 +106,8 @@ export default function DashboardPage() {
         title: "Error de IA",
         description: error.message || "No se pudo analizar los datos en busca de anomalías.",
       });
-      // If AI fails, maybe we still allow saving? Or just stop. Let's stop for now.
-      setIsSubmitting(false);
+    } finally {
+        setIsSubmitting(false);
     }
   };
 
@@ -170,7 +170,6 @@ export default function DashboardPage() {
         isOpen={isAnomalyDialogOpen}
         onClose={() => {
             setIsAnomalyDialogOpen(false);
-            setIsSubmitting(false);
         }}
         onConfirm={handleConfirmSubmit}
         data={anomalyData}
