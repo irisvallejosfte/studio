@@ -1,5 +1,6 @@
 
 import { z } from 'zod';
+import { parse } from 'date-fns';
 
 const numericString = z.string().refine(val => val === '' || !isNaN(parseFloat(val.replace(',', '.'))), {
     message: "Debe ser un número válido",
@@ -9,6 +10,20 @@ const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
 const statusString = z.enum(statusOptions, {
     errorMap: () => ({ message: "Seleccione una opción válida" })
 });
+
+const dateSchema = z.union([
+    z.date({
+        required_error: "Se requiere una fecha.",
+        invalid_type_error: "Fecha inválida",
+    }),
+    z.string().refine((val) => {
+        try {
+            return !isNaN(parse(val, 'dd/MM/yyyy', new Date()).getTime());
+        } catch {
+            return false;
+        }
+    }, "Formato de fecha inválido (dd/MM/yyyy)").transform((val) => parse(val, 'dd/MM/yyyy', new Date()))
+]);
 
 export const dailyLogSchema = z.object({
   date: z.date({

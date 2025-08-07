@@ -4,7 +4,7 @@
 import { UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 import * as React from 'react';
-import { format } from "date-fns";
+import { format, parse } from "date-fns";
 import { es } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
 
@@ -30,7 +30,6 @@ import { dailyLogSchema } from '@/lib/schema';
 import { Separator } from './ui/separator';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { Button } from './ui/button';
 import { Calendar } from './ui/calendar';
 
 
@@ -69,43 +68,79 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                      <FormField
                         control={form.control}
                         name="date"
-                        render={({ field }) => (
-                            <FormItem className="flex flex-col">
-                            <FormLabel>Fecha</FormLabel>
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                <FormControl>
-                                    <Button
-                                    variant={"outline"}
-                                    className={cn(
-                                        "w-full pl-3 text-left font-normal",
-                                        !field.value && "text-muted-foreground"
-                                    )}
+                        render={({ field }) => {
+                          const [inputValue, setInputValue] = React.useState<string>(
+                            field.value ? format(field.value, "dd/MM/yyyy") : ""
+                          );
+                          const [popoverOpen, setPopoverOpen] = React.useState(false);
+
+                          const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+                            setInputValue(e.target.value);
+                            const parsedDate = parse(e.target.value, 'dd/MM/yyyy', new Date());
+                            if (!isNaN(parsedDate.getTime())) {
+                              field.onChange(parsedDate);
+                            } else if (e.target.value === "") {
+                               field.onChange(undefined);
+                            }
+                          };
+
+                          const handleDateSelect = (date: Date | undefined) => {
+                            field.onChange(date);
+                            if (date) {
+                              setInputValue(format(date, "dd/MM/yyyy"));
+                            }
+                            setPopoverOpen(false);
+                          };
+                          
+                          React.useEffect(() => {
+                            if (field.value) {
+                               const formattedDate = format(field.value, "dd/MM/yyyy");
+                               if (inputValue !== formattedDate) {
+                                   setInputValue(formattedDate);
+                               }
+                            } else {
+                               setInputValue("");
+                            }
+                          }, [field.value]);
+
+                          return (
+                            <FormItem>
+                              <FormLabel>Fecha</FormLabel>
+                              <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                                <div className="relative">
+                                  <FormControl>
+                                    <Input
+                                      placeholder="dd/mm/aaaa"
+                                      value={inputValue}
+                                      onChange={handleInputChange}
+                                      className="pr-10"
+                                    />
+                                  </FormControl>
+                                  <PopoverTrigger asChild>
+                                    <button
+                                      type="button"
+                                      className="absolute inset-y-0 right-0 flex items-center pr-3"
                                     >
-                                    {field.value ? (
-                                        format(field.value, "PPP", { locale: es })
-                                    ) : (
-                                        <span>Seleccione una fecha</span>
-                                    )}
-                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                    </Button>
-                                </FormControl>
-                                </PopoverTrigger>
+                                      <CalendarIcon className="h-5 w-5 text-muted-foreground" />
+                                    </button>
+                                  </PopoverTrigger>
+                                </div>
                                 <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
+                                  <Calendar
                                     mode="single"
                                     selected={field.value}
-                                    onSelect={field.onChange}
+                                    onSelect={handleDateSelect}
                                     disabled={(date) =>
-                                        date > new Date() || date < new Date("1900-01-01")
+                                      date > new Date() || date < new Date("1900-01-01")
                                     }
                                     initialFocus
-                                />
+                                  />
                                 </PopoverContent>
-                            </Popover>
-                            <FormMessage />
+                              </Popover>
+                              <FormMessage />
                             </FormItem>
-                        )}
+                          )
+                        }}
                     />
                     <FormField
                         control={form.control}
