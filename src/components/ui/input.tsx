@@ -2,8 +2,31 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
-  ({ className, type, ...props }, ref) => {
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  mask?: 'time';
+}
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, mask, ...props }, ref) => {
+    
+    const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      let value = e.target.value.replace(/\D/g, ''); // Remove all non-digits
+      if (value.length > 4) {
+        value = value.substring(0, 4);
+      }
+
+      if (value.length > 2) {
+        value = value.substring(0, 2) + ':' + value.substring(2);
+      }
+      
+      e.target.value = value;
+      if (props.onChange) {
+        props.onChange(e);
+      }
+    };
+
+    const handleChange = mask === 'time' ? handleTimeChange : props.onChange;
+    
     return (
       <input
         type={type}
@@ -13,6 +36,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         )}
         ref={ref}
         {...props}
+        onChange={handleChange}
       />
     )
   }

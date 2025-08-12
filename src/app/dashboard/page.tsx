@@ -16,7 +16,7 @@ type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
 const defaultFormValues: DailyLogFormValues = {
   date: new Date(),
-  hora: '',
+  hora: '00:00',
   aguaCruda_caudal: '',
   aguaCruda_turbidez: '',
   aguaCruda_pH: '',
@@ -57,7 +57,7 @@ export default function DashboardPage() {
     defaultValues: {
         ...defaultFormValues,
         date: new Date(),
-        hora: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false })
+        hora: '00:00'
     },
     mode: 'onChange',
   });
@@ -67,12 +67,18 @@ export default function DashboardPage() {
   React.useEffect(() => {
     const fetchLogs = async () => {
         const logs = await getDailyLogs();
-        const todayLogs = logs.filter(log => new Date(log.date).toDateString() === new Date().toDateString());
+        const todayLogs = logs.filter(log => {
+            const logDate = new Date(log.date);
+            const today = new Date();
+            return logDate.getUTCFullYear() === today.getUTCFullYear() &&
+                   logDate.getUTCMonth() === today.getUTCMonth() &&
+                   logDate.getUTCDate() === today.getUTCDate();
+        });
         setDailyLogs(todayLogs);
     }
     fetchLogs();
   }, []);
-
+  
   const previewData = React.useMemo(() => {
     const currentFormData = { ...watchedData };
     const combined = [...dailyLogs];
@@ -82,7 +88,7 @@ export default function DashboardPage() {
     } else {
         combined.push(currentFormData);
     }
-    return combined;
+    return combined.sort((a,b) => a.hora.localeCompare(b.hora));
   }, [watchedData, dailyLogs]);
 
   const onSubmit = async (data: DailyLogFormValues) => {
@@ -95,7 +101,9 @@ export default function DashboardPage() {
           description: "Sus datos han sido guardados exitosamente.",
         });
         
-        setDailyLogs(prev => [...prev, data]);
+        // Optimistically update the local state
+        const updatedLogs = [...dailyLogs, data].sort((a,b) => a.hora.localeCompare(b.hora));
+        setDailyLogs(updatedLogs);
 
         const nextHour = (parseInt(data.hora.substring(0, 2)) + 2) % 24;
         form.reset({
