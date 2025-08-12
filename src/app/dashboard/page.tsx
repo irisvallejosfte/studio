@@ -56,14 +56,42 @@ export default function DashboardPage() {
   const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
   const [isAnomalyDialogOpen, setIsAnomalyDialogOpen] = React.useState(false);
   const [formDataToSave, setFormDataToSave] = React.useState<DailyLogFormValues | null>(null);
+  const [dailyLogs, setDailyLogs] = React.useState<any[]>([]);
 
   const form = useForm<DailyLogFormValues>({
     resolver: zodResolver(dailyLogSchema),
-    defaultValues: defaultFormValues,
+    defaultValues: {
+        ...defaultFormValues,
+        date: new Date(),
+        hora: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false })
+    },
     mode: 'onChange',
   });
 
   const watchedData = form.watch();
+
+  React.useEffect(() => {
+    // Fetch initial data for the preview
+    const fetchLogs = async () => {
+        const logs = await getDailyLogs();
+        const todayLogs = logs.filter(log => new Date(log.date).toDateString() === new Date().toDateString());
+        setDailyLogs(todayLogs);
+    }
+    fetchLogs();
+  }, []);
+
+  const previewData = React.useMemo(() => {
+    // Combine saved logs with current form data for a live preview
+    const currentFormData = { ...watchedData };
+    const combined = [...dailyLogs];
+    const existingIndex = combined.findIndex(log => log.hora === currentFormData.hora);
+    if (existingIndex !== -1) {
+        combined[existingIndex] = currentFormData;
+    } else {
+        combined.push(currentFormData);
+    }
+    return combined;
+  }, [watchedData, dailyLogs]);
 
   const handleInitialSubmit = async (data: DailyLogFormValues) => {
     setIsSubmitting(true);
@@ -123,7 +151,18 @@ export default function DashboardPage() {
           title: "Registro Guardado",
           description: "Sus datos han sido guardados exitosamente.",
         });
-        form.reset(defaultFormValues);
+        
+        // Add the new log to the local state for the preview
+        setDailyLogs(prev => [...prev, formDataToSave]);
+
+        // Reset the form for the next entry
+        const nextHour = (parseInt(formDataToSave.hora.substring(0, 2)) + 2) % 24;
+        form.reset({
+            ...defaultFormValues,
+            date: formDataToSave.date,
+            hora: `${String(nextHour).padStart(2, '0')}:00`,
+        });
+
       } else {
         throw new Error(result.message || "An unknown error occurred");
       }
@@ -169,7 +208,7 @@ export default function DashboardPage() {
             </div>
           </DataForm>
           <div className="hidden lg:block sticky top-8">
-            <SpreadsheetPreview data={watchedData} />
+            <SpreadsheetPreview data={previewData} />
           </div>
         </div>
       </div>

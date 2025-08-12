@@ -9,20 +9,28 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 type DailyLog = z.infer<typeof dailyLogSchema>;
 
 interface SpreadsheetPreviewProps {
-  data: Partial<DailyLog>;
+  data: Partial<DailyLog>[]; // Now accepts an array of logs for a single day
 }
 
-const hours = [ "00", "02", "04", "06", "08", "10", "12", "14", "16", "18", "20", "22", "24" ];
-
+const hours = [ "00", "02", "04", "06", "08", "10", "12", "14", "16", "18", "20", "22" ];
 const ebacHours = [ "01", "03", "05", "07", "09", "11", "13", "15", "17", "19", "21", "23" ];
 
-const getValueForHour = (hour: string, field: keyof DailyLog, data: Partial<DailyLog>) => {
-    // We check the first two characters of the hour from data
-    const dataHour = data.hora ? data.hora.substring(0, 2) : null;
-    return dataHour === hour ? data[field] || '' : '';
+// Helper to find the correct log entry for a specific hour and field
+const getValueForHour = (hour: string, field: keyof DailyLog, data: Partial<DailyLog>[]) => {
+    const logForHour = data.find(log => log.hora && log.hora.substring(0, 2) === hour);
+    return logForHour ? logForHour[field] || '' : '';
 };
 
+const getAllObservations = (data: Partial<DailyLog>[]) => {
+    return data
+        .filter(log => log.observaciones)
+        .map(log => `[${log.hora}]: ${log.observaciones}`)
+        .join('\n');
+}
+
 export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
+  const displayDate = data.length > 0 && data[0].date ? new Date(data[0].date) : new Date();
+
   return (
     <Card>
       <CardHeader>
@@ -30,7 +38,7 @@ export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
           <div className="flex justify-between items-center">
             <span>Vista Previa de Planilla</span>
             <div className="text-sm font-normal">
-              <span className="font-semibold">Fecha:</span> {data.date ? new Date(data.date).toLocaleDateString('es-ES') : '...'}
+              <span className="font-semibold">Fecha:</span> {displayDate.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}
             </div>
           </div>
         </CardTitle>
@@ -56,7 +64,7 @@ export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
                         <TableHead>TURB.</TableHead>
                         <TableHead>PH</TableHead>
                         <TableHead className="border-r">CLORO</TableHead>
-                        <TableHead>ml/min</TableHead>
+                        <TableHead>ml/seg</TableHead>
                         <TableHead className="border-r">ppm</TableHead>
                         <TableHead>ml/min</TableHead>
                         <TableHead>ppm</TableHead>
@@ -73,10 +81,10 @@ export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
                             <TableCell>{getValueForHour(hour, 'aguaCAF_turbidez', data)}</TableCell>
                             <TableCell>{getValueForHour(hour, 'aguaCAF_pH', data)}</TableCell>
                             <TableCell className="border-r">{getValueForHour(hour, 'aguaCAF_cloro', data)}</TableCell>
-                            <TableCell>{/* PAC ml/min - not in schema */}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'dosificacion_pac_ml_seg', data)}</TableCell>
                             <TableCell className="border-r">{getValueForHour(hour, 'dosificacion_pac_ppm', data)}</TableCell>
-                            <TableCell>{/* SODA ml/min - not in schema */}</TableCell>
-                            <TableCell>{/* SODA ppm - not in schema */}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'dosificacion_soda_ml_min', data)}</TableCell>
+                            <TableCell>{getValueForHour(hour, 'dosificacion_soda_ppm', data)}</TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
@@ -161,7 +169,7 @@ export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
         <div>
             <h4 className="font-bold mb-1">OBSERVACIONES:</h4>
             <div className="border rounded-md p-2 min-h-[100px] text-sm whitespace-pre-wrap">
-                {data.observaciones}
+                {getAllObservations(data)}
             </div>
         </div>
 
