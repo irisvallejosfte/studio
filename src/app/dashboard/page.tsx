@@ -1,136 +1,67 @@
-
 "use client";
 
-import * as React from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { useToast } from "@/hooks/use-toast";
-import { dailyLogSchema } from "@/lib/schema";
-import { DataForm } from "@/components/data-form";
-import { saveDailyLog, getDailyLogs } from "@/lib/actions";
+import { useState } from "react";
+import { saveDailyLog } from "@/lib/actions";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { SpreadsheetPreview } from "@/components/spreadsheet-preview";
-
-type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
-
-const defaultFormValues: DailyLogFormValues = {
-  date: new Date(),
-  hora: '00:00',
-  aguaCruda_caudal: '',
-  aguaCruda_turbidez: '',
-  aguaCruda_pH: '',
-  aguaCruda_temperatura: '',
-  aguaCAF_turbidez: '',
-  aguaCAF_pH: '',
-  aguaCAF_cloro: '',
-  dosificacion_pac_ml_seg: '',
-  dosificacion_pac_ppm: '',
-  dosificacion_soda_ml_min: '',
-  dosificacion_soda_ppm: '',
-  ebac_b1: 'M',
-  ebac_b2: 'M',
-  ebac_b3: 'M',
-  ebac_b4: 'M',
-  ebap_b1: 'M',
-  ebap_b2: 'M',
-  ebap_b3: 'M',
-  ebap_b4: 'M',
-  moduloA_1: 'M',
-  moduloA_2: 'M',
-  moduloA_3: 'M',
-  moduloA_4: 'M',
-  moduloB_1: 'M',
-  moduloB_2: 'M',
-  moduloB_3: 'M',
-  moduloB_4: 'M',
-  observaciones: "",
-};
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardPage() {
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [dailyLogs, setDailyLogs] = React.useState<any[]>([]);
-
-  const form = useForm<DailyLogFormValues>({
-    resolver: zodResolver(dailyLogSchema),
-    defaultValues: {
-        ...defaultFormValues,
-        date: new Date(),
-    },
-    mode: 'onChange',
+  const [formData, setFormData] = useState({
+    date: "",
+    hora: "",
+    aguaCruda_caudal: "",
+    aguaCruda_turbidez: "",
   });
 
-  const watchedData = form.watch();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const fetchLogs = async () => {
-    const logs = await getDailyLogs();
-    const todayLogs = logs.filter(log => {
-        const logDate = new Date(log.date);
-        const today = new Date();
-        return logDate.getUTCFullYear() === today.getUTCFullYear() &&
-                logDate.getUTCMonth() === today.getUTCMonth() &&
-                logDate.getUTCDate() === today.getUTCDate();
-    });
-    setDailyLogs(todayLogs);
-  }
-
-  React.useEffect(() => {
-    fetchLogs();
-  }, []);
-  
-  const previewData = React.useMemo(() => {
-    const currentFormData = { ...watchedData };
-    const combined = [...dailyLogs];
-    const existingIndex = combined.findIndex(log => log.hora === currentFormData.hora);
-    if (existingIndex !== -1) {
-        // If an entry for the current hour already exists, replace it for preview purposes
-        combined[existingIndex] = currentFormData;
-    } else {
-        // Otherwise, add the new form data to the preview
-        combined.push(currentFormData);
-    }
-    // Sort by hour to maintain order in the preview
-    return combined.sort((a,b) => a.hora.localeCompare(b.hora));
-  }, [watchedData, dailyLogs]);
-
-  const onSubmit = async (data: DailyLogFormValues) => {
-    setIsSubmitting(true);
-    try {
-      const result = await saveDailyLog(data);
-      if (result.success) {
-        toast({
-          title: "Registro Guardado",
-          description: "Sus datos han sido guardados exitosamente.",
-        });
-        
-        // Reset the form to its default state for a new entry
-        form.reset({
-            ...defaultFormValues,
-            date: new Date(), // Keep date as today
-        });
-        // Refetch logs to update the preview
-        await fetchLogs();
-
-      } else {
-        throw new Error(result.message || "An unknown error occurred");
-      }
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error al Guardar",
-        description: error.message || "No se pudieron guardar los datos. Inténtelo de nuevo.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    // Create a temporary object for submission with converted numbers
+    const submissionData = {
+      ...formData,
+      aguaCruda_caudal: formData.aguaCruda_caudal ? Number(formData.aguaCruda_caudal.replace(',', '.')) : undefined,
+      aguaCruda_turbidez: formData.aguaCruda_turbidez ? Number(formData.aguaCruda_turbidez.replace(',', '.')) : undefined,
+    };
+
+    const res = await saveDailyLog(submissionData);
+
+    if (res.success) {
+      toast({
+        title: "Registro Guardado",
+        description: "Sus datos han sido guardados exitosamente.",
+      });
+      // Clear form after successful submission
+      setFormData({
+        date: "",
+        hora: "",
+        aguaCruda_caudal: "",
+        aguaCruda_turbidez: "",
+      });
+    } else {
+       toast({
+        variant: "destructive",
+        title: "Error al Guardar",
+        description: res.message || "No se pudieron guardar los datos. Inténtelo de nuevo.",
+      });
+    }
+    setIsSubmitting(false);
+  };
 
   return (
-    <>
-      <div className="container mx-auto p-4 md:p-8 space-y-8">
-        <header>
+    <div className="container mx-auto p-4 md:p-8">
+       <header className="mb-8">
           <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
             Cargar Datos
           </h1>
@@ -139,19 +70,71 @@ export default function DashboardPage() {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="flex justify-end p-6 pt-0">
-              <Button type="submit" disabled={isSubmitting} size="lg">
-                {isSubmitting ? "Guardando..." : "Guardar Registro"}
-              </Button>
-            </div>
-          </DataForm>
-          <div className="hidden lg:block sticky top-8">
-            <SpreadsheetPreview data={previewData} />
-          </div>
-        </div>
-      </div>
-    </>
+      <Card>
+        <CardHeader>
+            <CardTitle>Formulario de Registro Simple</CardTitle>
+            <CardDescription>Ingrese los datos básicos para el registro diario.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="date">Fecha</Label>
+                        <Input
+                            id="date"
+                            type="date"
+                            name="date"
+                            value={formData.date}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="hora">Hora</Label>
+                        <Input
+                            id="hora"
+                            type="time"
+                            name="hora"
+                            value={formData.hora}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+                </div>
+
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="aguaCruda_caudal">Caudal Agua Cruda (m3/h)</Label>
+                        <Input
+                            id="aguaCruda_caudal"
+                            type="text"
+                            name="aguaCruda_caudal"
+                            placeholder="Ej: 250.5"
+                            value={formData.aguaCruda_caudal}
+                            onChange={handleChange}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="aguaCruda_turbidez">Turbidez Agua Cruda (NTU)</Label>
+                        <Input
+                             id="aguaCruda_turbidez"
+                            type="text"
+                            name="aguaCruda_turbidez"
+                            placeholder="Ej: 10,2"
+                            value={formData.aguaCruda_turbidez}
+                            onChange={handleChange}
+                        />
+                    </div>
+                </div>
+              
+                <div className="flex justify-end pt-4">
+                    <Button type="submit" disabled={isSubmitting} size="lg">
+                       {isSubmitting ? "Guardando..." : "Guardar Registro"}
+                    </Button>
+                </div>
+            </form>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from "zod";
-import { dailyLogSchema } from "./schema";
+import { simpleLogSchema } from "./schema"; // Using the new simple schema
 import { revalidatePath } from "next/cache";
 import { db } from "./firebase";
 import { collection, addDoc, getDocs, query, orderBy } from "firebase/firestore";
@@ -15,11 +15,12 @@ export async function getDailyLogs() {
         const logs: any[] = [];
         querySnapshot.forEach((doc) => {
             const data = doc.data();
+            // Firestore timestamps need to be converted to a serializable format.
+            const date = data.date?.toDate ? data.date.toDate().toISOString() : data.date;
             logs.push({ 
                 id: doc.id, 
                 ...data,
-                // Ensure date is a string for consistency, Firestore timestamp might be object
-                date: data.date.toDate ? data.date.toDate().toISOString() : data.date,
+                date: date,
             });
         });
 
@@ -37,29 +38,23 @@ export async function getDailyLogs() {
     }
 }
 
-export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
+export async function saveDailyLog(data: any) {
   try {
     // 1. Validate the data against the Zod schema.
-    // The schema now handles the string-to-number conversion.
-    const validatedData = dailyLogSchema.parse(data);
+    const validatedData = simpleLogSchema.parse(data);
     
-    // 2. Create a mutable copy to save.
-    const recordToSave: Record<string, any> = { ...validatedData };
-
-    // 3. Convert date back to a format Firestore understands (ISO string is fine).
-    recordToSave.date = validatedData.date.toISOString();
-
-    // 4. Remove any fields that are undefined or null (optional fields not filled in).
-    for (const key in recordToSave) {
-        if (recordToSave[key] === undefined || recordToSave[key] === null) {
-            delete recordToSave[key];
-        }
-    }
+    // 2. Prepare the object to save to Firestore.
+    // The date from the form is already a string in "YYYY-MM-DD" format.
+    // We convert it to an ISO string to be consistent.
+    const recordToSave = {
+      ...validatedData,
+      date: new Date(validatedData.date).toISOString(),
+    };
     
-    // 5. Add the document to Firestore.
+    // 3. Add the document to Firestore.
     await addDoc(collection(db, "dailyLogs"), recordToSave);
 
-    // 6. Revalidate paths to update cached data.
+    // 4. Revalidate paths to update cached data.
     revalidatePath('/spreadsheet');
     revalidatePath('/dashboard');
 
@@ -72,7 +67,6 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
       const errorMessages = error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
       return { success: false, message: `Error de validación: ${errorMessages}` };
     }
-    // Casting error to any to access message property
     const errorMessage = (error as any)?.message || "An unexpected error occurred on the server.";
     return { success: false, message: errorMessage };
   }
