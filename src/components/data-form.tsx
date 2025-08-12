@@ -158,7 +158,6 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                           <FormControl>
                             <Input
                               placeholder="HH:MM"
-                              mask="time"
                               {...field}
                             />
                           </FormControl>
@@ -278,10 +277,11 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
                                     <Select onValueChange={formField.onChange} defaultValue={formField.value}>
                                         <FormControl>
                                             <SelectTrigger className={cn(
-                                                (formField.value === 'M' || formField.value === 'P' || formField.value === 'R') && 'bg-green-100 dark:bg-green-900 border-green-500 text-green-800 dark:text-green-200',
+                                                formField.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500 text-green-800 dark:text-green-200',
                                                 formField.value === 'D' && 'bg-red-100 dark:bg-red-900 border-red-500 text-red-800 dark:text-red-200',
                                                 formField.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500 text-blue-800 dark:text-blue-200',
-                                                (formField.value === 'FS' || formField.value === '0') && 'bg-gray-200 dark:bg-gray-700 border-gray-400',
+                                                formField.value === 'FS' && 'bg-gray-200 dark:bg-gray-700 border-gray-400',
+                                                (formField.value === 'P' || formField.value === 'R' || formField.value === '0') && 'bg-yellow-100 dark:bg-yellow-900 border-yellow-500 text-yellow-800 dark:text-yellow-200',
                                             )}>
                                                 <SelectValue placeholder="Estado" />
                                             </SelectTrigger>
@@ -323,10 +323,11 @@ function ModuleSection({ title, prefix, form }: { title: string, prefix: "modulo
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                         <SelectTrigger className={cn(
-                           (field.value === 'M' || field.value === 'P' || field.value === 'R') && 'bg-green-100 dark:bg-green-900 border-green-500 text-green-800 dark:text-green-200',
+                           field.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500 text-green-800 dark:text-green-200',
                            field.value === 'D' && 'bg-red-100 dark:bg-red-900 border-red-500 text-red-800 dark:text-red-200',
                            field.value === 'L' && 'bg-blue-100 dark:bg-blue-900 border-blue-500 text-blue-800 dark:text-blue-200',
-                           (field.value === 'FS' || field.value === '0') && 'bg-gray-200 dark:bg-gray-700 border-gray-400',
+                           field.value === 'FS' && 'bg-gray-200 dark:bg-gray-700 border-gray-400',
+                           (field.value === 'P' || field.value === 'R' || field.value === '0') && 'bg-yellow-100 dark:bg-yellow-900 border-yellow-500 text-yellow-800 dark:text-yellow-200',
                         )}>
                             <SelectValue placeholder="Estado" />
                         </SelectTrigger>

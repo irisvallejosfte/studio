@@ -5,6 +5,7 @@ import { z } from "zod";
 import { dailyLogSchema } from "@/lib/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 type DailyLog = z.infer<typeof dailyLogSchema>;
 
@@ -27,6 +28,17 @@ const getAllObservations = (data: Partial<DailyLog>[]) => {
         .map(log => `[${log.hora}]: ${log.observaciones}`)
         .join('\n');
 }
+
+const getStatusCellClass = (value: any) => {
+    return cn(
+        'text-center font-semibold',
+        value === 'M' && 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200',
+        value === 'D' && 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200',
+        value === 'L' && 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200',
+        value === 'FS' && 'bg-gray-200 dark:bg-gray-700',
+        (value === 'P' || value === 'R' || value === '0') && 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200'
+    );
+};
 
 export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
   const displayDate = data.length > 0 && data[0].date ? new Date(data[0].date) : new Date();
@@ -102,10 +114,10 @@ export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
                     {ebacHours.map(hour => (
                         <TableRow key={`ebac-${hour}`}>
                             <TableCell className="font-semibold">{hour}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'ebac_b1', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'ebac_b2', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'ebac_b3', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'ebac_b4', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'ebac_b1', data))}>{getValueForHour(hour, 'ebac_b1', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'ebac_b2', data))}>{getValueForHour(hour, 'ebac_b2', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'ebac_b3', data))}>{getValueForHour(hour, 'ebac_b3', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'ebac_b4', data))}>{getValueForHour(hour, 'ebac_b4', data)}</TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
@@ -119,10 +131,10 @@ export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
                     {ebacHours.map(hour => (
                         <TableRow key={`ebap-${hour}`}>
                             <TableCell className="font-semibold">{hour}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'ebap_b1', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'ebap_b2', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'ebap_b3', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'ebap_b4', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'ebap_b1', data))}>{getValueForHour(hour, 'ebap_b1', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'ebap_b2', data))}>{getValueForHour(hour, 'ebap_b2', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'ebap_b3', data))}>{getValueForHour(hour, 'ebap_b3', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'ebap_b4', data))}>{getValueForHour(hour, 'ebap_b4', data)}</TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
@@ -133,32 +145,34 @@ export function SpreadsheetPreview({ data }: SpreadsheetPreviewProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Table>
                  <TableHeader>
-                    <TableRow className="bg-muted/50"><TableHead colSpan={4} className="text-center font-bold border-b">MODULO A FILTROS</TableHead></TableRow>
-                    <TableRow className="bg-muted/50"><TableHead>1</TableHead><TableHead>2</TableHead><TableHead>3</TableHead><TableHead>4</TableHead></TableRow>
+                    <TableRow className="bg-muted/50"><TableHead colSpan={5} className="text-center font-bold border-b">MODULO A FILTROS</TableHead></TableRow>
+                    <TableRow className="bg-muted/50"><TableHead>HS</TableHead><TableHead>1</TableHead><TableHead>2</TableHead><TableHead>3</TableHead><TableHead>4</TableHead></TableRow>
                 </TableHeader>
                 <TableBody>
                      {hours.map(hour => (
                         <TableRow key={`modA-${hour}`}>
-                            <TableCell>{getValueForHour(hour, 'moduloA_1', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'moduloA_2', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'moduloA_3', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'moduloA_4', data)}</TableCell>
+                            <TableCell className="font-semibold">{hour}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'moduloA_1', data))}>{getValueForHour(hour, 'moduloA_1', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'moduloA_2', data))}>{getValueForHour(hour, 'moduloA_2', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'moduloA_3', data))}>{getValueForHour(hour, 'moduloA_3', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'moduloA_4', data))}>{getValueForHour(hour, 'moduloA_4', data)}</TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
             </Table>
              <Table>
                  <TableHeader>
-                    <TableRow className="bg-muted/50"><TableHead colSpan={4} className="text-center font-bold border-b">MODULO B FILTROS</TableHead></TableRow>
-                    <TableRow className="bg-muted/50"><TableHead>1</TableHead><TableHead>2</TableHead><TableHead>3</TableHead><TableHead>4</TableHead></TableRow>
+                    <TableRow className="bg-muted/50"><TableHead colSpan={5} className="text-center font-bold border-b">MODULO B FILTROS</TableHead></TableRow>
+                    <TableRow className="bg-muted/50"><TableHead>HS</TableHead><TableHead>1</TableHead><TableHead>2</TableHead><TableHead>3</TableHead><TableHead>4</TableHead></TableRow>
                 </TableHeader>
                 <TableBody>
                      {hours.map(hour => (
                         <TableRow key={`modB-${hour}`}>
-                            <TableCell>{getValueForHour(hour, 'moduloB_1', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'moduloB_2', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'moduloB_3', data)}</TableCell>
-                            <TableCell>{getValueForHour(hour, 'moduloB_4', data)}</TableCell>
+                            <TableCell className="font-semibold">{hour}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'moduloB_1', data))}>{getValueForHour(hour, 'moduloB_1', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'moduloB_2', data))}>{getValueForHour(hour, 'moduloB_2', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'moduloB_3', data))}>{getValueForHour(hour, 'moduloB_3', data)}</TableCell>
+                            <TableCell className={getStatusCellClass(getValueForHour(hour, 'moduloB_4', data))}>{getValueForHour(hour, 'moduloB_4', data)}</TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
