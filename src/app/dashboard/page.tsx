@@ -52,7 +52,8 @@ export default function DashboardPage() {
   const getReadingsForAnomalyCheck = (values: z.infer<typeof dailyLogSchema>) => {
     const readings: Record<string, number> = {};
     Object.entries(values).forEach(([key, value]) => {
-      if (typeof value === 'number' && value !== null && value !== undefined) {
+      // Ensure we only check defined, non-null numeric values.
+      if (typeof value === 'number' && value !== null && value !== undefined && !isNaN(value)) {
         readings[key] = value;
       }
     });
@@ -75,13 +76,15 @@ export default function DashboardPage() {
           historicalData: historicalReadings,
         });
 
-        if (anomalyResult.anomalies && anomalyResult.anomalies.length > 0) {
+        // Safely check for anomalies before proceeding
+        if (anomalyResult && anomalyResult.anomalies && anomalyResult.anomalies.length > 0) {
           setAnomalyData(anomalyResult);
           setIsDialogOpen(true);
-          return; 
+          return; // Stop here and show dialog
         }
       }
 
+      // If no anomalies are found or check is skipped, submit directly
       await handleConfirmSubmit(values);
 
     } catch (error) {
@@ -91,6 +94,7 @@ export default function DashboardPage() {
         title: "Error de IA",
         description: "No se pudo verificar si hay anomalías. Guardando directamente.",
       });
+      // Fallback to submitting directly if anomaly check fails
       await handleConfirmSubmit(values);
 
     } finally {
