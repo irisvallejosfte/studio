@@ -157,9 +157,7 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                           <FormLabel>Hora</FormLabel>
                           <FormControl>
                             <Input
-                              type="text"
                               placeholder="HH:MM"
-                              maxLength={5}
                               mask="time"
                               {...field}
                             />
@@ -193,7 +191,7 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
         </Card>
         
         <Card>
-            <CardHeader><CardTitle>Control de Filtros</CardTitle></Header>
+            <CardHeader><CardTitle>Control de Filtros</CardTitle></CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <ModuleSection title="Módulo A" prefix="moduloA" form={form} />
                 <ModuleSection title="Módulo B" prefix="moduloB" form={form} />
@@ -201,7 +199,7 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
         </Card>
         
         <Card>
-            <CardHeader><CardTitle>Observaciones</CardTitle></Header>
+            <CardHeader><CardTitle>Observaciones</CardTitle></CardHeader>
             <CardContent>
                 <FormField
                     control={form.control}
