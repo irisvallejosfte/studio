@@ -84,10 +84,13 @@ export default function DashboardPage() {
     const combined = [...dailyLogs];
     const existingIndex = combined.findIndex(log => log.hora === currentFormData.hora);
     if (existingIndex !== -1) {
+        // If an entry for the current hour already exists, replace it for preview purposes
         combined[existingIndex] = currentFormData;
     } else {
+        // Otherwise, add the new form data to the preview
         combined.push(currentFormData);
     }
+    // Sort by hour to maintain order in the preview
     return combined.sort((a,b) => a.hora.localeCompare(b.hora));
   }, [watchedData, dailyLogs]);
 
@@ -104,7 +107,7 @@ export default function DashboardPage() {
         // Reset the form to its default state for a new entry
         form.reset({
             ...defaultFormValues,
-            date: data.date, // Keep the same date for the next entry of the day
+            date: new Date(), // Keep date as today
         });
         // Refetch logs to update the preview
         await fetchLogs();
