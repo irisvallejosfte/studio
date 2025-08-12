@@ -11,7 +11,8 @@ const numericString = z.preprocess(
     const strVal = String(val).replace(',', '.').trim();
     if (strVal === '') return undefined;
     const num = Number(strVal);
-    return isNaN(num) ? undefined : num;
+    // Return the number if it's a valid number, otherwise let Zod handle the invalid type
+    return isNaN(num) ? val : num;
   },
   z.number({
     invalid_type_error: "Debe ser un número válido",

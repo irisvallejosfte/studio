@@ -12,7 +12,6 @@ import { useToast } from "@/hooks/use-toast";
 import { AnomalyDialog } from "@/components/anomaly-dialog";
 import { highlightAnomalies } from "@/ai/flows/highlight-anomalies";
 import { getDailyLogs } from "@/lib/actions";
-import type { DailyLog as DailyLogType } from "@/lib/types";
 import type { HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
 
 export default function DashboardPage() {
@@ -38,7 +37,8 @@ export default function DashboardPage() {
   const getReadingsForAnomalyCheck = (values: z.infer<typeof dailyLogSchema>) => {
     const readings: Record<string, number> = {};
     Object.entries(values).forEach(([key, value]) => {
-      if (typeof value === 'number') {
+      // Ensure we only check number fields that are not undefined or null
+      if (typeof value === 'number' && value !== null && value !== undefined) {
         readings[key] = value;
       }
     });
@@ -55,32 +55,41 @@ export default function DashboardPage() {
 
       const currentReadings = getReadingsForAnomalyCheck(values);
       
-      const anomalyResult = await highlightAnomalies({
-        currentReadings: currentReadings,
-        historicalData: historicalReadings,
-      });
+      if (Object.keys(currentReadings).length > 0) {
+        const anomalyResult = await highlightAnomalies({
+          currentReadings: currentReadings,
+          historicalData: historicalReadings,
+        });
 
-      setAnomalyData(anomalyResult);
-      setIsDialogOpen(true);
+        if (anomalyResult.anomalies && anomalyResult.anomalies.length > 0) {
+          setAnomalyData(anomalyResult);
+          setIsDialogOpen(true);
+          return; // Stop here and wait for user confirmation from dialog
+        }
+      }
+
+      // If no anomalies or no readings to check, proceed to save directly
+      await handleConfirmSubmit(values);
 
     } catch (error) {
       console.error("Error checking anomalies:", error);
       toast({
         variant: "destructive",
         title: "Error de IA",
-        description: "No se pudo verificar si hay anomalías. Intente guardar directamente.",
+        description: "No se pudo verificar si hay anomalías. Guardando directamente.",
       });
       // As a fallback, let's allow saving without anomaly check
-      await handleConfirmSubmit();
+      await handleConfirmSubmit(values);
 
     } finally {
       setIsCheckingAnomalies(false);
     }
   };
 
-  const handleConfirmSubmit = async () => {
+  // The function now receives the data to be saved, or uses form.getValues() as a fallback
+  const handleConfirmSubmit = async (dataToSave?: z.infer<typeof dailyLogSchema>) => {
     setIsSubmitting(true);
-    const values = form.getValues();
+    const values = dataToSave || form.getValues();
     const res = await saveDailyLog(values);
 
     if (res.success) {
@@ -142,7 +151,7 @@ export default function DashboardPage() {
       <AnomalyDialog
         isOpen={isDialogOpen}
         onClose={() => setIsDialogOpen(false)}
-        onConfirm={handleConfirmSubmit}
+        onConfirm={() => handleConfirmSubmit()}
         data={anomalyData}
         isSubmitting={isSubmitting}
       />
