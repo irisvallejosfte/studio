@@ -1,33 +1,24 @@
 
 import { z } from 'zod';
-import { parse } from 'date-fns';
 
+// Preprocessor for numeric strings:
+// 1. Replaces comma with a dot for decimal conversion.
+// 2. If the result is an empty string or just whitespace, it becomes `undefined`.
+// 3. This allows `.optional()` to work correctly for empty fields.
 const numericString = z.preprocess(
-    (val) => (val === '' ? undefined : val), // Treat empty strings as undefined
-    z.string().refine(val => val === undefined || !isNaN(parseFloat(String(val).replace(',', '.'))), {
+    (val) => String(val).replace(',', '.').trim() === '' ? undefined : String(val).replace(',', '.'),
+    z.string()
+     .refine((val) => val === undefined || !isNaN(parseFloat(val)), {
         message: "Debe ser un número válido",
-    }).optional()
+      })
+     .optional()
+     .or(z.literal('')) // Allow empty string to pass validation and be handled in actions
 );
-
 
 const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
 const statusString = z.enum(statusOptions, {
     errorMap: () => ({ message: "Seleccione una opción válida" })
 });
-
-const dateSchema = z.union([
-    z.date({
-        required_error: "Se requiere una fecha.",
-        invalid_type_error: "Fecha inválida",
-    }),
-    z.string().refine((val) => {
-        try {
-            return !isNaN(parse(val, 'dd/MM/yyyy', new Date()).getTime());
-        } catch {
-            return false;
-        }
-    }, "Formato de fecha inválido (dd/MM/yyyy)").transform((val) => parse(val, 'dd/MM/yyyy', new Date()))
-]);
 
 export const dailyLogSchema = z.object({
   date: z.date({
@@ -46,7 +37,7 @@ export const dailyLogSchema = z.object({
   aguaCAF_cloro: numericString,
 
   // Dosificacion
-  dosificacion_pac_ml_seg: numericString, // Corresponds to ml/min in the sheet maybe? The user input was ml/seg
+  dosificacion_pac_ml_seg: numericString, 
   dosificacion_pac_ppm: numericString,
   dosificacion_soda_ml_min: numericString,
   dosificacion_soda_ppm: numericString,
