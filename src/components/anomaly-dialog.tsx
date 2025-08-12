@@ -1,3 +1,4 @@
+
 "use client";
 
 import { AlertTriangle } from "lucide-react";
@@ -12,7 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "./ui/button";
-import { HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
+import type { HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
 import { ScrollArea } from "./ui/scroll-area";
 
 interface AnomalyDialogProps {

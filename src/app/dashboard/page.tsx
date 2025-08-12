@@ -11,8 +11,6 @@ import { DataForm } from "@/components/data-form";
 import { saveDailyLog, getDailyLogs } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { SpreadsheetPreview } from "@/components/spreadsheet-preview";
-import { highlightAnomalies, HighlightAnomaliesOutput } from "@/ai/flows/highlight-anomalies";
-import { AnomalyDialog } from "@/components/anomaly-dialog";
 
 type DailyLogFormValues = z.infer<typeof dailyLogSchema>;
 
@@ -52,10 +50,6 @@ const defaultFormValues: DailyLogFormValues = {
 export default function DashboardPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [isConfirming, setIsConfirming] = React.useState(false);
-  const [anomalyData, setAnomalyData] = React.useState<HighlightAnomaliesOutput | null>(null);
-  const [isAnomalyDialogOpen, setIsAnomalyDialogOpen] = React.useState(false);
-  const [formDataToSave, setFormDataToSave] = React.useState<DailyLogFormValues | null>(null);
   const [dailyLogs, setDailyLogs] = React.useState<any[]>([]);
 
   const form = useForm<DailyLogFormValues>({
@@ -71,7 +65,6 @@ export default function DashboardPage() {
   const watchedData = form.watch();
 
   React.useEffect(() => {
-    // Fetch initial data for the preview
     const fetchLogs = async () => {
         const logs = await getDailyLogs();
         const todayLogs = logs.filter(log => new Date(log.date).toDateString() === new Date().toDateString());
@@ -81,7 +74,6 @@ export default function DashboardPage() {
   }, []);
 
   const previewData = React.useMemo(() => {
-    // Combine saved logs with current form data for a live preview
     const currentFormData = { ...watchedData };
     const combined = [...dailyLogs];
     const existingIndex = combined.findIndex(log => log.hora === currentFormData.hora);
@@ -93,73 +85,22 @@ export default function DashboardPage() {
     return combined;
   }, [watchedData, dailyLogs]);
 
-  const handleInitialSubmit = async (data: DailyLogFormValues) => {
+  const onSubmit = async (data: DailyLogFormValues) => {
     setIsSubmitting(true);
-    setFormDataToSave(data);
-
     try {
-      const historicalData = await getDailyLogs();
-      const currentReadings: Record<string, number> = {};
-      
-      Object.keys(data).forEach(key => {
-        const fieldKey = key as keyof DailyLogFormValues;
-        const value = data[fieldKey];
-        if (typeof value === 'string' && !isNaN(parseFloat(value.replace(',', '.')))) {
-            currentReadings[fieldKey] = parseFloat(value.replace(',', '.'));
-        }
-      });
-
-      const historicalReadings = historicalData
-        .map(log => {
-            const numericLog: Record<string, number> = {};
-            Object.keys(log).forEach(key => {
-                const value = (log as any)[key];
-                if (typeof value === 'string' && !isNaN(parseFloat(value))) {
-                    numericLog[key] = parseFloat(value);
-                } else if (typeof value === 'number') {
-                    numericLog[key] = value;
-                }
-            });
-            return numericLog;
-        })
-        .filter(log => Object.keys(log).length > 0);
-
-
-      const result = await highlightAnomalies({ currentReadings, historicalData: historicalReadings });
-      setAnomalyData(result);
-      
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error de IA",
-        description: error.message || "No se pudo analizar los datos en busca de anomalías.",
-      });
-    } finally {
-        setIsSubmitting(false);
-        setIsAnomalyDialogOpen(true);
-    }
-  };
-
-  const handleConfirmSubmit = async () => {
-    if (!formDataToSave) return;
-    
-    setIsConfirming(true);
-    try {
-      const result = await saveDailyLog(formDataToSave);
+      const result = await saveDailyLog(data);
       if (result.success) {
         toast({
           title: "Registro Guardado",
           description: "Sus datos han sido guardados exitosamente.",
         });
         
-        // Add the new log to the local state for the preview
-        setDailyLogs(prev => [...prev, formDataToSave]);
+        setDailyLogs(prev => [...prev, data]);
 
-        // Reset the form for the next entry
-        const nextHour = (parseInt(formDataToSave.hora.substring(0, 2)) + 2) % 24;
+        const nextHour = (parseInt(data.hora.substring(0, 2)) + 2) % 24;
         form.reset({
             ...defaultFormValues,
-            date: formDataToSave.date,
+            date: data.date,
             hora: `${String(nextHour).padStart(2, '0')}:00`,
         });
 
@@ -173,18 +114,9 @@ export default function DashboardPage() {
         description: error.message || "No se pudieron guardar los datos. Inténtelo de nuevo.",
       });
     } finally {
-      setIsConfirming(false);
-      setIsAnomalyDialogOpen(false);
-      setAnomalyData(null);
-      setFormDataToSave(null);
+      setIsSubmitting(false);
     }
   };
-
-  const handleCloseDialog = () => {
-    setIsAnomalyDialogOpen(false);
-    setAnomalyData(null);
-    setFormDataToSave(null);
-  }
 
 
   return (
@@ -200,10 +132,10 @@ export default function DashboardPage() {
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <DataForm form={form} onSubmit={form.handleSubmit(handleInitialSubmit)}>
+          <DataForm form={form} onSubmit={form.handleSubmit(onSubmit)}>
             <div className="flex justify-end p-6 pt-0">
               <Button type="submit" disabled={isSubmitting} size="lg">
-                {isSubmitting ? "Analizando..." : "Guardar Registro"}
+                {isSubmitting ? "Guardando..." : "Guardar Registro"}
               </Button>
             </div>
           </DataForm>
@@ -212,13 +144,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-      <AnomalyDialog 
-        isOpen={isAnomalyDialogOpen}
-        onClose={handleCloseDialog}
-        onConfirm={handleConfirmSubmit}
-        data={anomalyData}
-        isSubmitting={isConfirming}
-      />
     </>
   );
 }
