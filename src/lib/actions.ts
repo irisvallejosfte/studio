@@ -44,7 +44,7 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     // Convert the date to a Firestore Timestamp object.
     const recordToSave: Record<string, any> = { 
         ...validatedData,
-        date: Timestamp.fromDate(new Date(validatedData.date)),
+        date: Timestamp.fromDate(validatedData.date),
     };
     
     // Remove undefined or null fields before saving
