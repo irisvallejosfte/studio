@@ -16,13 +16,11 @@ export async function getDailyLogs() {
         const logs: any[] = [];
         querySnapshot.forEach((doc) => {
             const data = doc.data();
-            // Firestore timestamps need to be converted to a serializable format.
-            // Check if data.date exists and has toDate method before calling it.
-            const date = data.date?.toDate ? data.date.toDate().toISOString() : data.date;
+            // The date is already stored as a 'yyyy-MM-dd' string,
+            // so no conversion is needed.
             logs.push({ 
                 id: doc.id, 
                 ...data,
-                date: date,
             });
         });
 
@@ -47,16 +45,17 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     const validatedData = dailyLogSchema.parse(data);
 
     // 2. Prepare the object to save to Firestore.
-    // The date from react-hook-form is a Date object. Format it to YYYY-MM-DD string.
+    // The date from react-hook-form is a Date object. Format it to 'yyyy-MM-dd' string.
     const recordToSave = {
       ...validatedData,
       date: format(validatedData.date, 'yyyy-MM-dd'),
     };
     
-    // Remove undefined fields before saving
+    // Remove undefined or null fields before saving
     Object.keys(recordToSave).forEach(key => {
-      if (recordToSave[key as keyof typeof recordToSave] === undefined) {
-        delete recordToSave[key as keyof typeof recordToSave];
+      const k = key as keyof typeof recordToSave;
+      if (recordToSave[k] === undefined || recordToSave[k] === null) {
+        delete recordToSave[k];
       }
     });
 

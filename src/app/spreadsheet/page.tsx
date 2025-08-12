@@ -4,6 +4,7 @@ import { SpreadsheetPreview } from '@/components/spreadsheet-preview';
 import type { Metadata } from 'next';
 import type { z } from 'zod';
 import type { dailyLogSchema } from '@/lib/schema';
+import { format } from 'date-fns';
 
 export const metadata: Metadata = {
     title: 'Planilla Diaria - AquaTrack',
@@ -15,15 +16,14 @@ type DailyLog = z.infer<typeof dailyLogSchema>;
 export default async function SpreadsheetPage() {
     const allLogs = await getDailyLogs();
     
-    // Get today's date at midnight UTC for comparison
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
+    // Get today's date as a 'yyyy-MM-dd' string for reliable comparison
+    const todayString = format(new Date(), 'yyyy-MM-dd');
 
-    // Filter logs that are from today
+    // Filter logs where the date part matches today's date string.
+    // This is more reliable than comparing Date objects.
     const dailyData = allLogs.filter(log => {
-        const logDate = new Date(log.date);
-        logDate.setUTCHours(0, 0, 0, 0);
-        return logDate.getTime() === today.getTime();
+      // The log.date is already a string in 'yyyy-MM-dd' format from Firestore/actions.
+      return log.date === todayString;
     });
 
     // We pass the array of logs for the day to the component
