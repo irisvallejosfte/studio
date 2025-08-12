@@ -27,21 +27,21 @@ export const dailyLogSchema = z.object({
   }),
   hora: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Formato de hora inválido (HH:MM)"),
   // Agua Cruda
-  aguaCruda_caudal: numericString,
-  aguaCruda_turbidez: numericString,
-  aguaCruda_pH: numericString,
-  aguaCruda_temperatura: numericString,
+  aguaCruda_caudal: z.string().optional(),
+  aguaCruda_turbidez: z.string().optional(),
+  aguaCruda_pH: z.string().optional(),
+  aguaCruda_temperatura: z.string().optional(),
 
   // Agua CAF
-  aguaCAF_turbidez: numericString,
-  aguaCAF_pH: numericString,
-  aguaCAF_cloro: numericString,
+  aguaCAF_turbidez: z.string().optional(),
+  aguaCAF_pH: z.string().optional(),
+  aguaCAF_cloro: z.string().optional(),
 
   // Dosificacion
-  dosificacion_pac_ml_seg: numericString, 
-  dosificacion_pac_ppm: numericString,
-  dosificacion_soda_ml_min: numericString,
-  dosificacion_soda_ppm: numericString,
+  dosificacion_pac_ml_seg: z.string().optional(), 
+  dosificacion_pac_ppm: z.string().optional(),
+  dosificacion_soda_ml_min: z.string().optional(),
+  dosificacion_soda_ppm: z.string().optional(),
 
   // EBAC
   ebac_b1: statusString,
