@@ -32,7 +32,7 @@ const numericString = z.preprocess(
 const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
 const statusString = z.enum(statusOptions, {
     errorMap: () => ({ message: "Seleccione una opción válida" })
-}).optional().or(z.literal("")); // Allow empty string as well
+}).default('M');
 
 export const dailyLogSchema = z.object({
   date: z.date({

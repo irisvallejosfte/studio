@@ -9,8 +9,7 @@ import { saveDailyLog } from "@/lib/actions";
 import { DataForm } from "@/components/data-form";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-
-type DailyLog = z.infer<typeof dailyLogSchema>;
+import type { DailyLog as DailyLogType } from "@/lib/types";
 
 export default function DashboardPage() {
   const { toast } = useToast();
@@ -22,6 +21,22 @@ export default function DashboardPage() {
       date: new Date(),
       hora: "00:00",
       observaciones: "",
+      ebac_b1: "M",
+      ebac_b2: "M",
+      ebac_b3: "M",
+      ebac_b4: "M",
+      ebap_b1: "M",
+      ebap_b2: "M",
+      ebap_b3: "M",
+      ebap_b4: "M",
+      moduloA_1: "M",
+      moduloA_2: "M",
+      moduloA_3: "M",
+      moduloA_4: "M",
+      moduloB_1: "M",
+      moduloB_2: "M",
+      moduloB_3: "M",
+      moduloB_4: "M",
     },
   });
 
@@ -37,9 +52,21 @@ export default function DashboardPage() {
       });
       // Reset the form to its default values for the next entry
       form.reset({
-        date: new Date(),
-        hora: "00:00",
-        observaciones: "",
+        ...form.getValues(), // Keep the current values for a moment
+        date: new Date(), // Reset date to today
+        hora: "00:00", // Reset time
+        observaciones: "", // Clear observations
+        aguaCruda_caudal: undefined,
+        aguaCruda_turbidez: undefined,
+        aguaCruda_pH: undefined,
+        aguaCruda_temperatura: undefined,
+        aguaCAF_turbidez: undefined,
+        aguaCAF_pH: undefined,
+        aguaCAF_cloro: undefined,
+        dosificacion_pac_ml_seg: undefined,
+        dosificacion_pac_ppm: undefined,
+        dosificacion_soda_ml_min: undefined,
+        dosificacion_soda_ppm: undefined,
       });
     } else {
       toast({
