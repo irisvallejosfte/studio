@@ -238,7 +238,7 @@ function FormSection({ title, fields, form }: { title: string, fields: readonly 
                         <FormItem>
                             <FormLabel className="text-xs text-muted-foreground">{f.label}</FormLabel>
                             <FormControl>
-                                <Input type="text" {...field} />
+                                <Input type="text" {...field} value={field.value ?? ''} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -274,7 +274,7 @@ function BombaSection({ title, fields, prefix, form }: { title: string, fields: 
                             return (
                                 <FormItem>
                                     <FormLabel>{field}</FormLabel>
-                                    <Select onValueChange={formField.onChange} defaultValue={formField.value}>
+                                    <Select onValueChange={formField.onChange} value={formField.value}>
                                         <FormControl>
                                             <SelectTrigger className={cn(
                                                 formField.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500 text-green-800 dark:text-green-200',
@@ -320,7 +320,7 @@ function ModuleSection({ title, prefix, form }: { title: string, prefix: "modulo
                 return (
                     <FormItem>
                     <FormLabel>{num}</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                         <SelectTrigger className={cn(
                            field.value === 'M' && 'bg-green-100 dark:bg-green-900 border-green-500 text-green-800 dark:text-green-200',

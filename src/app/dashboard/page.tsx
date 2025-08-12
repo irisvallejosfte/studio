@@ -27,17 +27,31 @@ export default function DashboardPage() {
       date: new Date(),
       hora: "00:00",
       observaciones: "",
+      // EBAC
       ebac_b1: "M", ebac_b2: "M", ebac_b3: "M", ebac_b4: "M",
+      // EBAP
       ebap_b1: "M", ebap_b2: "M", ebap_b3: "M", ebap_b4: "M",
+      // Modulos
       moduloA_1: "M", moduloA_2: "M", moduloA_3: "M", moduloA_4: "M",
       moduloB_1: "M", moduloB_2: "M", moduloB_3: "M", moduloB_4: "M",
+      // Numeric fields initialized as empty strings
+      aguaCruda_caudal: '',
+      aguaCruda_turbidez: '',
+      aguaCruda_pH: '',
+      aguaCruda_temperatura: '',
+      aguaCAF_turbidez: '',
+      aguaCAF_pH: '',
+      aguaCAF_cloro: '',
+      dosificacion_pac_ml_seg: '',
+      dosificacion_pac_ppm: '',
+      dosificacion_soda_ml_min: '',
+      dosificacion_soda_ppm: '',
     },
   });
 
   const getReadingsForAnomalyCheck = (values: z.infer<typeof dailyLogSchema>) => {
     const readings: Record<string, number> = {};
     Object.entries(values).forEach(([key, value]) => {
-      // Ensure we only check number fields that are not undefined or null
       if (typeof value === 'number' && value !== null && value !== undefined) {
         readings[key] = value;
       }
@@ -64,11 +78,10 @@ export default function DashboardPage() {
         if (anomalyResult.anomalies && anomalyResult.anomalies.length > 0) {
           setAnomalyData(anomalyResult);
           setIsDialogOpen(true);
-          return; // Stop here and wait for user confirmation from dialog
+          return; 
         }
       }
 
-      // If no anomalies or no readings to check, proceed to save directly
       await handleConfirmSubmit(values);
 
     } catch (error) {
@@ -78,7 +91,6 @@ export default function DashboardPage() {
         title: "Error de IA",
         description: "No se pudo verificar si hay anomalías. Guardando directamente.",
       });
-      // As a fallback, let's allow saving without anomaly check
       await handleConfirmSubmit(values);
 
     } finally {
@@ -86,7 +98,6 @@ export default function DashboardPage() {
     }
   };
 
-  // The function now receives the data to be saved, or uses form.getValues() as a fallback
   const handleConfirmSubmit = async (dataToSave?: z.infer<typeof dailyLogSchema>) => {
     setIsSubmitting(true);
     const values = dataToSave || form.getValues();
@@ -97,27 +108,7 @@ export default function DashboardPage() {
         title: "Registro Guardado",
         description: "Sus datos han sido guardados exitosamente.",
       });
-      // Reset form to default values for the next entry
-      form.reset({
-        date: new Date(),
-        hora: "00:00",
-        observaciones: "",
-        ebac_b1: "M", ebac_b2: "M", ebac_b3: "M", ebac_b4: "M",
-        ebap_b1: "M", ebap_b2: "M", ebap_b3: "M", ebap_b4: "M",
-        moduloA_1: "M", moduloA_2: "M", moduloA_3: "M", moduloA_4: "M",
-        moduloB_1: "M", moduloB_2: "M", moduloB_3: "M", moduloB_4: "M",
-        aguaCruda_caudal: undefined,
-        aguaCruda_turbidez: undefined,
-        aguaCruda_pH: undefined,
-        aguaCruda_temperatura: undefined,
-        aguaCAF_turbidez: undefined,
-        aguaCAF_pH: undefined,
-        aguaCAF_cloro: undefined,
-        dosificacion_pac_ml_seg: undefined,
-        dosificacion_pac_ppm: undefined,
-        dosificacion_soda_ml_min: undefined,
-        dosificacion_soda_ppm: undefined,
-      });
+      form.reset();
     } else {
       toast({
         variant: "destructive",
@@ -151,7 +142,7 @@ export default function DashboardPage() {
       <AnomalyDialog
         isOpen={isDialogOpen}
         onClose={() => setIsDialogOpen(false)}
-        onConfirm={() => handleConfirmSubmit()}
+        onConfirm={() => handleConfirmSubmit(form.getValues())}
         data={anomalyData}
         isSubmitting={isSubmitting}
       />
