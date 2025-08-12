@@ -5,9 +5,8 @@ import { z } from "zod";
 import { dailyLogSchema } from "./schema";
 import { revalidatePath } from "next/cache";
 import { db } from "./firebase";
-import { collection, addDoc, getDocs, query, orderBy } from "firebase/firestore";
+import { collection, addDoc, getDocs, query, orderBy, Timestamp } from "firebase/firestore";
 import { getMockData } from "./data";
-import { format } from 'date-fns';
 
 export async function getDailyLogs() {
     try {
@@ -16,15 +15,14 @@ export async function getDailyLogs() {
         const logs: any[] = [];
         querySnapshot.forEach((doc) => {
             const data = doc.data();
-            // The date is already stored as a 'yyyy-MM-dd' string,
-            // so no conversion is needed.
+            // The date from firestore is a Timestamp, convert it to an ISO string for client-side usage
             logs.push({ 
                 id: doc.id, 
                 ...data,
+                date: data.date?.toDate ? data.date.toDate().toISOString() : data.date,
             });
         });
 
-        // If no logs in Firestore, return mock data
         if (logs.length === 0) {
             console.log("No logs found in Firestore, returning mock data.");
             return getMockData();
@@ -33,11 +31,9 @@ export async function getDailyLogs() {
         return logs;
     } catch (error) {
         console.error("Error fetching daily logs: ", error);
-        // If there's an error fetching, return mock data as a fallback
         return getMockData();
     }
 }
-
 
 export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
   try {
@@ -45,16 +41,16 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     const validatedData = dailyLogSchema.parse(data);
 
     // 2. Prepare the object to save to Firestore.
-    // The date from react-hook-form is a Date object. Format it to 'yyyy-MM-dd' string.
-    const recordToSave = {
-      ...validatedData,
-      date: format(validatedData.date, 'yyyy-MM-dd'),
+    // Convert the date to a Firestore Timestamp object.
+    const recordToSave: Record<string, any> = { 
+        ...validatedData,
+        date: Timestamp.fromDate(new Date(validatedData.date)),
     };
     
     // Remove undefined or null fields before saving
     Object.keys(recordToSave).forEach(key => {
       const k = key as keyof typeof recordToSave;
-      if (recordToSave[k] === undefined || recordToSave[k] === null) {
+      if (recordToSave[k] === undefined || recordToSave[k] === null || recordToSave[k] === '') {
         delete recordToSave[k];
       }
     });

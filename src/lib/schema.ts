@@ -1,14 +1,5 @@
 import { z } from 'zod';
 
-// This schema is not used anymore but kept for reference if needed.
-export const simpleLogSchema = z.object({
-  date: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Fecha inválida" }),
-  hora: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Formato de hora inválido (HH:MM)"),
-  aguaCruda_caudal: z.number({ invalid_type_error: "Debe ser un número" }).optional(),
-  aguaCruda_turbidez: z.number({ invalid_type_error: "Debe ser un número" }).optional(),
-});
-
-
 // Preprocessor for numeric strings:
 // 1. Replaces comma with a dot for decimal conversion.
 // 2. If the result is an empty string, null, or undefined, it becomes `undefined`.
@@ -19,15 +10,13 @@ const numericString = z.preprocess(
     if (val === null || val === undefined) return undefined;
     const strVal = String(val).replace(',', '.').trim();
     if (strVal === '') return undefined;
-    // Return the string for coercion, don't convert to number here
-    // as Zod's coerce will handle it. This prevents double NaN checks.
-    return strVal;
+    const num = Number(strVal);
+    return isNaN(num) ? undefined : num;
   },
-  z.coerce.number({
+  z.number({
     invalid_type_error: "Debe ser un número válido",
   }).optional()
 );
-
 
 const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
 const statusString = z.enum(statusOptions, {
