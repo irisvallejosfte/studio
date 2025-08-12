@@ -10,7 +10,7 @@ import { getMockData } from "./data";
 
 export async function getDailyLogs() {
     try {
-        const q = query(collection(db, "dailyLogs"), orderBy("date", "desc"));
+        const q = query(collection(db, "dailyLogs"), orderBy("date", "desc"), orderBy("hora", "asc"));
         const querySnapshot = await getDocs(q);
         const logs: any[] = [];
         querySnapshot.forEach((doc) => {
@@ -25,6 +25,7 @@ export async function getDailyLogs() {
 
         // If no logs in Firestore, return mock data
         if (logs.length === 0) {
+            console.log("No logs found in Firestore, returning mock data.");
             return getMockData();
         }
 
@@ -38,52 +39,32 @@ export async function getDailyLogs() {
 
 export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
   try {
+    // 1. Validate the data against the Zod schema.
+    // The schema now handles string-to-number conversion.
     const validatedData = dailyLogSchema.parse(data);
     
-    // Create a mutable copy
+    // 2. Create a mutable copy to save.
     const recordToSave: Record<string, any> = { ...validatedData };
 
-    // Convert date to ISO string for consistent storage
+    // 3. Convert date to ISO string for consistent storage.
     recordToSave.date = validatedData.date.toISOString();
 
-    // Process numeric fields: convert comma to dot, parse to number, and remove if empty/null/undefined
+    // 4. Remove any fields that are undefined or null (optional fields not filled in).
     for (const key in recordToSave) {
-        if (Object.prototype.hasOwnProperty.call(recordToSave, key)) {
-            let value = recordToSave[key];
-
-            // Skip date and observations
-            if (key === 'date' || key === 'observaciones' || key === 'hora') {
-                continue;
-            }
-
-            const isStatusField = key.startsWith('ebac_') || key.startsWith('ebap_') || key.startsWith('modulo');
-            if (isStatusField) {
-                continue;
-            }
-            
-            if (value === '' || value === null || value === undefined) {
-                delete recordToSave[key];
-                continue;
-            }
-            
-            if (typeof value === 'string') {
-                const a = String(value).replace(',', '.');
-                const num = parseFloat(a);
-                if (!isNaN(num)) {
-                    recordToSave[key] = num;
-                } else {
-                    delete recordToSave[key];
-                }
-            }
+        if (recordToSave[key] === undefined || recordToSave[key] === null || recordToSave[key] === '') {
+            delete recordToSave[key];
         }
     }
     
+    // 5. Add the document to Firestore.
     await addDoc(collection(db, "dailyLogs"), recordToSave);
 
+    // 6. Revalidate paths to update cached data.
     revalidatePath('/spreadsheet');
     revalidatePath('/dashboard');
 
     return { success: true, message: "Data saved successfully." };
+
   } catch (error) {
     console.error("Failed to save daily log:", error);
     if (error instanceof z.ZodError) {

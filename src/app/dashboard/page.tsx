@@ -57,25 +57,25 @@ export default function DashboardPage() {
     defaultValues: {
         ...defaultFormValues,
         date: new Date(),
-        hora: '00:00'
     },
     mode: 'onChange',
   });
 
   const watchedData = form.watch();
 
+  const fetchLogs = async () => {
+    const logs = await getDailyLogs();
+    const todayLogs = logs.filter(log => {
+        const logDate = new Date(log.date);
+        const today = new Date();
+        return logDate.getUTCFullYear() === today.getUTCFullYear() &&
+                logDate.getUTCMonth() === today.getUTCMonth() &&
+                logDate.getUTCDate() === today.getUTCDate();
+    });
+    setDailyLogs(todayLogs);
+  }
+
   React.useEffect(() => {
-    const fetchLogs = async () => {
-        const logs = await getDailyLogs();
-        const todayLogs = logs.filter(log => {
-            const logDate = new Date(log.date);
-            const today = new Date();
-            return logDate.getUTCFullYear() === today.getUTCFullYear() &&
-                   logDate.getUTCMonth() === today.getUTCMonth() &&
-                   logDate.getUTCDate() === today.getUTCDate();
-        });
-        setDailyLogs(todayLogs);
-    }
     fetchLogs();
   }, []);
   
@@ -101,16 +101,13 @@ export default function DashboardPage() {
           description: "Sus datos han sido guardados exitosamente.",
         });
         
-        // Optimistically update the local state
-        const updatedLogs = [...dailyLogs, data].sort((a,b) => a.hora.localeCompare(b.hora));
-        setDailyLogs(updatedLogs);
-
-        const nextHour = (parseInt(data.hora.substring(0, 2)) + 2) % 24;
+        // Reset the form to its default state for a new entry
         form.reset({
             ...defaultFormValues,
-            date: data.date,
-            hora: `${String(nextHour).padStart(2, '0')}:00`,
+            date: data.date, // Keep the same date for the next entry of the day
         });
+        // Refetch logs to update the preview
+        await fetchLogs();
 
       } else {
         throw new Error(result.message || "An unknown error occurred");

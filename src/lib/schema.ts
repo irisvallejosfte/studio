@@ -6,13 +6,14 @@ import { z } from 'zod';
 // 2. If the result is an empty string or just whitespace, it becomes `undefined`.
 // 3. This allows `.optional()` to work correctly for empty fields.
 const numericString = z.preprocess(
-    (val) => String(val).replace(',', '.').trim() === '' ? undefined : String(val).replace(',', '.'),
-    z.string()
-     .refine((val) => val === undefined || !isNaN(parseFloat(val)), {
-        message: "Debe ser un número válido",
-      })
-     .optional()
-     .or(z.literal('')) // Allow empty string to pass validation and be handled in actions
+  (val) => {
+    const strVal = String(val).replace(',', '.').trim();
+    if (strVal === '') return undefined;
+    return strVal;
+  },
+  z.coerce.number({
+    invalid_type_error: "Debe ser un número válido",
+  }).optional()
 );
 
 const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
@@ -66,4 +67,4 @@ export const dailyLogSchema = z.object({
 
   // Observaciones
   observaciones: z.string().optional(),
-});
+}).passthrough();
