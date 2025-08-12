@@ -150,23 +150,23 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                         }}
                     />
                     <FormField
-                        control={form.control}
-                        name="hora"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Hora</FormLabel>
-                                <FormControl>
-                                    <Input 
-                                      type="text" 
-                                      placeholder="HH:MM" 
-                                      maxLength={5}
-                                      mask="time"
-                                      {...field} 
-                                      />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
+                      control={form.control}
+                      name="hora"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Hora</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="text"
+                              placeholder="HH:MM"
+                              maxLength={5}
+                              mask="time"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
                 </div>
                 
