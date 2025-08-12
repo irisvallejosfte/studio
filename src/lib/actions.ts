@@ -33,13 +33,13 @@ export async function getDailyLogs() {
 export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
   try {
     const validatedData = dailyLogSchema.parse(data);
+    
+    const newRecord: Record<string, any> = { ...validatedData };
 
-    const newRecord: Record<string, any> = {
-        ...validatedData,
-        date: validatedData.date.toISOString(),
-    };
+    // Convert date to ISO string for Firestore
+    newRecord.date = validatedData.date.toISOString();
 
-    // Replace comma with dot and handle empty strings for numeric fields before saving
+    // Replace comma with dot and handle empty/undefined strings for numeric fields before saving
     Object.keys(newRecord).forEach(key => {
         const fieldKey = key as keyof typeof newRecord;
         const value = newRecord[fieldKey];
@@ -55,6 +55,7 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     console.log("Document written with ID: ", docRef.id);
 
     revalidatePath('/spreadsheet');
+    revalidatePath('/dashboard');
 
     return { success: true, message: "Data saved successfully." };
   } catch (error) {
@@ -62,6 +63,8 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     if (error instanceof z.ZodError) {
       return { success: false, message: "Validation error.", errors: error.errors };
     }
-    return { success: false, message: "An unexpected error occurred." };
+    // Casting error to any to access message property
+    const errorMessage = (error as any)?.message || "An unexpected error occurred on the server.";
+    return { success: false, message: errorMessage };
   }
 }
