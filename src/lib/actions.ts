@@ -2,11 +2,12 @@
 'use server';
 
 import { z } from "zod";
-import { simpleLogSchema } from "./schema"; // Using the new simple schema
+import { dailyLogSchema } from "./schema";
 import { revalidatePath } from "next/cache";
 import { db } from "./firebase";
 import { collection, addDoc, getDocs, query, orderBy } from "firebase/firestore";
 import { getMockData } from "./data";
+import { format } from 'date-fns';
 
 export async function getDailyLogs() {
     try {
@@ -16,6 +17,7 @@ export async function getDailyLogs() {
         querySnapshot.forEach((doc) => {
             const data = doc.data();
             // Firestore timestamps need to be converted to a serializable format.
+            // Check if data.date exists and has toDate method before calling it.
             const date = data.date?.toDate ? data.date.toDate().toISOString() : data.date;
             logs.push({ 
                 id: doc.id, 
@@ -38,19 +40,26 @@ export async function getDailyLogs() {
     }
 }
 
-export async function saveDailyLog(data: any) {
+
+export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
   try {
     // 1. Validate the data against the Zod schema.
-    const validatedData = simpleLogSchema.parse(data);
-    
+    const validatedData = dailyLogSchema.parse(data);
+
     // 2. Prepare the object to save to Firestore.
-    // The date from the form is already a string in "YYYY-MM-DD" format.
-    // We convert it to an ISO string to be consistent.
+    // The date from react-hook-form is a Date object. Format it to YYYY-MM-DD string.
     const recordToSave = {
       ...validatedData,
-      date: new Date(validatedData.date).toISOString(),
+      date: format(validatedData.date, 'yyyy-MM-dd'),
     };
     
+    // Remove undefined fields before saving
+    Object.keys(recordToSave).forEach(key => {
+      if (recordToSave[key as keyof typeof recordToSave] === undefined) {
+        delete recordToSave[key as keyof typeof recordToSave];
+      }
+    });
+
     // 3. Add the document to Firestore.
     await addDoc(collection(db, "dailyLogs"), recordToSave);
 
