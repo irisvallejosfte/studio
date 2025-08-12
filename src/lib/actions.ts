@@ -40,18 +40,18 @@ export async function getDailyLogs() {
 export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
   try {
     // 1. Validate the data against the Zod schema.
-    // The schema now handles string-to-number conversion.
+    // The schema now handles the string-to-number conversion.
     const validatedData = dailyLogSchema.parse(data);
     
     // 2. Create a mutable copy to save.
     const recordToSave: Record<string, any> = { ...validatedData };
 
-    // 3. Convert date to ISO string for consistent storage.
+    // 3. Convert date back to a format Firestore understands (ISO string is fine).
     recordToSave.date = validatedData.date.toISOString();
 
     // 4. Remove any fields that are undefined or null (optional fields not filled in).
     for (const key in recordToSave) {
-        if (recordToSave[key] === undefined || recordToSave[key] === null || recordToSave[key] === '') {
+        if (recordToSave[key] === undefined || recordToSave[key] === null) {
             delete recordToSave[key];
         }
     }

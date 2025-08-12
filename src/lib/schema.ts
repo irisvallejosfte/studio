@@ -7,14 +7,17 @@ import { z } from 'zod';
 // 3. This allows `.optional()` to work correctly for empty fields.
 const numericString = z.preprocess(
   (val) => {
+    if (val === null || val === undefined) return undefined;
     const strVal = String(val).replace(',', '.').trim();
     if (strVal === '') return undefined;
-    return strVal;
+    const num = Number(strVal);
+    return isNaN(num) ? strVal : num; // Return the string if it's not a valid number, letting the next rule catch it.
   },
   z.coerce.number({
     invalid_type_error: "Debe ser un número válido",
   }).optional()
 );
+
 
 const statusOptions = ['M', 'P', 'D', 'R', 'L', '0', 'FS'] as const;
 const statusString = z.enum(statusOptions, {
@@ -27,21 +30,21 @@ export const dailyLogSchema = z.object({
   }),
   hora: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Formato de hora inválido (HH:MM)"),
   // Agua Cruda
-  aguaCruda_caudal: z.string().optional(),
-  aguaCruda_turbidez: z.string().optional(),
-  aguaCruda_pH: z.string().optional(),
-  aguaCruda_temperatura: z.string().optional(),
+  aguaCruda_caudal: numericString,
+  aguaCruda_turbidez: numericString,
+  aguaCruda_pH: numericString,
+  aguaCruda_temperatura: numericString,
 
   // Agua CAF
-  aguaCAF_turbidez: z.string().optional(),
-  aguaCAF_pH: z.string().optional(),
-  aguaCAF_cloro: z.string().optional(),
+  aguaCAF_turbidez: numericString,
+  aguaCAF_pH: numericString,
+  aguaCAF_cloro: numericString,
 
   // Dosificacion
-  dosificacion_pac_ml_seg: z.string().optional(), 
-  dosificacion_pac_ppm: z.string().optional(),
-  dosificacion_soda_ml_min: z.string().optional(),
-  dosificacion_soda_ppm: z.string().optional(),
+  dosificacion_pac_ml_seg: numericString, 
+  dosificacion_pac_ppm: numericString,
+  dosificacion_soda_ml_min: numericString,
+  dosificacion_soda_ppm: numericString,
 
   // EBAC
   ebac_b1: statusString,
