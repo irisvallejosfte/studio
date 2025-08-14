@@ -13,6 +13,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (e.target.value === null || e.target.value === undefined) {
           e.target.value = '';
+          if (props.onChange) {
+            props.onChange(e);
+          }
+          return;
       }
       
       let value = e.target.value.replace(/\D/g, ''); // Remove all non-digits
