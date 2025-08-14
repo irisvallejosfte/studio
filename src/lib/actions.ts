@@ -16,10 +16,11 @@ export async function getDailyLogs() {
         querySnapshot.forEach((doc) => {
             const data = doc.data();
             // The date from firestore is a Timestamp, convert it to an ISO string for client-side usage
+            // The document ID is also added to the log object.
             logs.push({ 
                 id: doc.id, 
                 ...data,
-                date: data.date?.toDate ? data.date.toDate().toISOString() : data.date,
+                date: data.date?.toDate ? data.date.toDate().toISOString().split('T')[0] : data.date,
             });
         });
 
@@ -31,6 +32,7 @@ export async function getDailyLogs() {
         return logs;
     } catch (error) {
         console.error("Error fetching daily logs: ", error);
+        // Fallback to mock data in case of error
         return getMockData();
     }
 }
@@ -75,3 +77,4 @@ export async function saveDailyLog(data: z.infer<typeof dailyLogSchema>) {
     return { success: false, message: errorMessage };
   }
 }
+

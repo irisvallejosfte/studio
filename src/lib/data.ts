@@ -10,7 +10,7 @@ export const getMockData = () => {
         
         mockData.push({
             id: `mock-${i}`,
-            date: date.toISOString(),
+            date: date.toISOString().split('T')[0],
             hora: `${String(8 + (i % 12)).padStart(2, '0')}:00`,
             aguaCruda_caudal: (Math.random() * (250 - 200) + 200).toFixed(2),
             aguaCruda_turbidez: (Math.random() * (15 - 5) + 5).toFixed(2),
@@ -42,3 +42,4 @@ export const getMockData = () => {
     }
     return mockData;
 };
+
