@@ -26,7 +26,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Upload, Sheet, FileText, UserPlus, LogOut } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'AquaTrack',
+  title: 'SPSE planta potabilizadora',
   description:
     'Aplicación para el registro y análisis de datos de la planta de agua.',
 };
@@ -52,7 +52,7 @@ export default function RootLayout({
             <SidebarHeader>
               <div className="flex items-center justify-between p-2">
                  <div className="font-semibold text-lg">
-                    Planilla de Laboratorio
+                    SPSE Planta Potabilizadora
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
