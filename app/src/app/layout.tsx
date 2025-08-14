@@ -79,7 +79,7 @@ export default function RootLayout({
             <SidebarContent>
               <SidebarMenu>
                  <SidebarMenuItem>
-                  <SidebarMenuButton asChild href="/dashboard" tooltip="Cargar Dato">
+                  <SidebarMenuButton asChild tooltip="Cargar Dato">
                     <Link href="/dashboard">
                       <Upload />
                       Cargar Dato
@@ -87,7 +87,7 @@ export default function RootLayout({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                  <SidebarMenuButton asChild href="/spreadsheet" tooltip="Planilla Diaria">
+                  <SidebarMenuButton asChild tooltip="Planilla Diaria">
                     <Link href="/spreadsheet">
                       <Sheet />
                       Planilla Diaria
@@ -95,7 +95,7 @@ export default function RootLayout({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild href="/guide" tooltip="Guía">
+                  <SidebarMenuButton asChild tooltip="Guía">
                     <Link href="/guide">
                       <FileText />
                       Guía
