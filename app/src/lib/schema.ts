@@ -7,7 +7,7 @@ import { z } from 'zod';
 // 4. It coerces the cleaned string into a number.
 const numericString = z.preprocess(
   (val) => {
-    if (val === null || val === undefined) return undefined;
+    if (val === null || val === undefined || val === '') return undefined;
     const strVal = String(val).replace(',', '.').trim();
     if (strVal === '') return undefined;
     const num = Number(strVal);
