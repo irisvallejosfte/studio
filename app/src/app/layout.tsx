@@ -79,28 +79,22 @@ export default function RootLayout({
             <SidebarContent>
               <SidebarMenu>
                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Cargar Dato">
-                      <Link href="/dashboard">
-                          <Upload />
-                          Cargar Dato
-                      </Link>
-                    </SidebarMenuButton>
+                    <Link href="/dashboard" className="flex items-center gap-2 rounded-md p-2 text-sm hover:bg-sidebar-accent">
+                        <Upload className="h-4 w-4" />
+                        <span>Cargar Dato</span>
+                    </Link>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Planilla Diaria">
-                      <Link href="/spreadsheet">
-                          <Sheet />
-                          Planilla Diaria
-                      </Link>
-                    </SidebarMenuButton>
+                    <Link href="/spreadsheet" className="flex items-center gap-2 rounded-md p-2 text-sm hover:bg-sidebar-accent">
+                        <Sheet className="h-4 w-4" />
+                        <span>Planilla Diaria</span>
+                    </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip="Guía">
-                      <Link href="/guide">
-                          <FileText />
-                          Guía
-                      </Link>
-                    </SidebarMenuButton>
+                    <Link href="/guide" className="flex items-center gap-2 rounded-md p-2 text-sm hover:bg-sidebar-accent">
+                        <FileText className="h-4 w-4" />
+                        <span>Guía</span>
+                    </Link>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarContent>
