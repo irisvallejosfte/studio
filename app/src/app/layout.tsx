@@ -10,7 +10,6 @@ import {
   SidebarContent,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuButton,
   SidebarInset,
 } from '@/components/ui/sidebar';
 import {
@@ -24,6 +23,7 @@ import {
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Toaster } from '@/components/ui/toaster';
 import { Upload, Sheet, FileText, UserPlus, LogOut } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'AquaTrack',
@@ -79,28 +79,22 @@ export default function RootLayout({
             <SidebarContent>
               <SidebarMenu>
                  <SidebarMenuItem>
-                  <SidebarMenuButton asChild href="/dashboard" tooltip="Cargar Dato">
-                    <Link href="/dashboard">
-                      <Upload />
-                      Cargar Dato
-                    </Link>
-                  </SidebarMenuButton>
+                  <Link href="/dashboard" className="flex items-center gap-2 rounded-md p-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                    <Upload className="h-4 w-4" />
+                    <span>Cargar Dato</span>
+                  </Link>
                 </SidebarMenuItem>
                  <SidebarMenuItem>
-                  <SidebarMenuButton asChild href="/spreadsheet" tooltip="Planilla Diaria">
-                    <Link href="/spreadsheet">
-                      <Sheet />
-                      Planilla Diaria
-                    </Link>
-                  </SidebarMenuButton>
+                  <Link href="/spreadsheet" className="flex items-center gap-2 rounded-md p-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                    <Sheet className="h-4 w-4" />
+                    <span>Planilla Diaria</span>
+                  </Link>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild href="/guide" tooltip="Guía">
-                    <Link href="/guide">
-                      <FileText />
-                      Guía
-                    </Link>
-                  </SidebarMenuButton>
+                  <Link href="/guide" className="flex items-center gap-2 rounded-md p-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                    <FileText className="h-4 w-4" />
+                    <span>Guía</span>
+                  </Link>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarContent>
