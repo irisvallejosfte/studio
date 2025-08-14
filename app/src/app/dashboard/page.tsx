@@ -48,12 +48,14 @@ export default function DashboardPage() {
         title: "Registro Guardado",
         description: "Sus datos han sido guardados exitosamente.",
       });
-      form.reset();
        form.reset({
-        ...form.getValues(),
         date: new Date(),
         hora: "",
         observaciones: "",
+        ebac_b1: "M", ebac_b2: "M", ebac_b3: "M", ebac_b4: "M",
+        ebap_b1: "M", ebap_b2: "M", ebap_b3: "M", ebap_b4: "M",
+        moduloA_1: "M", moduloA_2: "M", moduloA_3: "M", moduloA_4: "M",
+        moduloB_1: "M", moduloB_2: "M", moduloB_3: "M", moduloB_4: "M",
         aguaCruda_caudal: undefined,
         aguaCruda_turbidez: undefined,
         aguaCruda_pH: undefined,

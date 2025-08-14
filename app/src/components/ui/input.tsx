@@ -11,7 +11,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, mask, ...props }, ref) => {
     
     const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      let value = (e.target.value || '').replace(/\D/g, ''); // Remove all non-digits
+      if (e.target.value === null || e.target.value === undefined) {
+          e.target.value = '';
+      }
+      
+      let value = e.target.value.replace(/\D/g, ''); // Remove all non-digits
       if (value.length > 4) {
         value = value.substring(0, 4);
       }
