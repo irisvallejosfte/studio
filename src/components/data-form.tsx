@@ -240,7 +240,7 @@ function FormSection({ title, fields, form }: { title: string, fields: readonly 
                         <FormItem>
                             <FormLabel className="text-xs text-muted-foreground">{f.label}</FormLabel>
                             <FormControl>
-                                <Input type="text" {...field} value={field.value ?? ''} />
+                                <Input type="text" {...field} value={field.value ?? ''} onChange={e => field.onChange(e.target.value === '' ? undefined : e.target.value)} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
