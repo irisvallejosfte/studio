@@ -157,6 +157,7 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                           <FormLabel>Hora</FormLabel>
                           <FormControl>
                             <Input
+                              mask="time"
                               placeholder="HH:MM"
                               {...field}
                             />
@@ -210,6 +211,7 @@ export function DataForm({ form, onSubmit, children }: DataFormProps) {
                             placeholder="Añada cualquier observación relevante del día..."
                             className="resize-y min-h-[100px]"
                             {...field}
+                            value={field.value ?? ''}
                             />
                         </FormControl>
                         <FormMessage />

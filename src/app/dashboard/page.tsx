@@ -1,3 +1,4 @@
+
 "use client";
 
 import { z } from "zod";
@@ -10,36 +11,34 @@ import { DataForm } from "@/components/data-form";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
+const defaultFormValues = {
+  date: new Date(),
+  hora: "",
+  observaciones: "",
+  ebac_b1: "M" as const, ebac_b2: "M" as const, ebac_b3: "M" as const, ebac_b4: "M" as const,
+  ebap_b1: "M" as const, ebap_b2: "M" as const, ebap_b3: "M" as const, ebap_b4: "M" as const,
+  moduloA_1: "M" as const, moduloA_2: "M" as const, moduloA_3: "M" as const, moduloA_4: "M" as const,
+  moduloB_1: "M" as const, moduloB_2: "M" as const, moduloB_3: "M" as const, moduloB_4: "M" as const,
+  aguaCruda_caudal: "",
+  aguaCruda_turbidez: "",
+  aguaCruda_pH: "",
+  aguaCruda_temperatura: "",
+  aguaCAF_turbidez: "",
+  aguaCAF_pH: "",
+  aguaCAF_cloro: "",
+  dosificacion_pac_ml_seg: "",
+  dosificacion_pac_ppm: "",
+  dosificacion_soda_ml_min: "",
+  dosificacion_soda_ppm: "",
+};
+
 export default function DashboardPage() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<z.infer<typeof dailyLogSchema>>({
     resolver: zodResolver(dailyLogSchema),
-    defaultValues: {
-      date: new Date(),
-      hora: "00:00",
-      observaciones: "",
-      // EBAC
-      ebac_b1: "M", ebac_b2: "M", ebac_b3: "M", ebac_b4: "M",
-      // EBAP
-      ebap_b1: "M", ebap_b2: "M", ebap_b3: "M", ebap_b4: "M",
-      // Modulos
-      moduloA_1: "M", moduloA_2: "M", moduloA_3: "M", moduloA_4: "M",
-      moduloB_1: "M", moduloB_2: "M", moduloB_3: "M", moduloB_4: "M",
-      // Numeric fields initialized to prevent uncontrolled component errors
-      aguaCruda_caudal: '',
-      aguaCruda_turbidez: '',
-      aguaCruda_pH: '',
-      aguaCruda_temperatura: '',
-      aguaCAF_turbidez: '',
-      aguaCAF_pH: '',
-      aguaCAF_cloro: '',
-      dosificacion_pac_ml_seg: '',
-      dosificacion_pac_ppm: '',
-      dosificacion_soda_ml_min: '',
-      dosificacion_soda_ppm: '',
-    },
+    defaultValues: defaultFormValues,
   });
 
   const onSubmit = async (values: z.infer<typeof dailyLogSchema>) => {
@@ -51,7 +50,7 @@ export default function DashboardPage() {
         title: "Registro Guardado",
         description: "Sus datos han sido guardados exitosamente.",
       });
-      form.reset();
+       form.reset(defaultFormValues);
     } else {
       toast({
         variant: "destructive",
