@@ -7,7 +7,7 @@ import type { dailyLogSchema } from '@/lib/schema';
 import { format, startOfToday } from 'date-fns';
 
 export const metadata: Metadata = {
-    title: 'Planilla Diaria - SPSE planta potabilizadora',
+    title: 'Planilla Diaria - AquaTrack',
     description: 'Vea y filtre todos los registros históricos de la planta de agua en formato de planilla.',
 };
 

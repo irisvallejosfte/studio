@@ -5,7 +5,7 @@ import { CaudalesTable } from '@/components/caudales-table';
 import { DosingTable } from '@/components/dosing-table';
 
 export const metadata: Metadata = {
-    title: 'Guía de Referencia - SPSE planta potabilizadora',
+    title: 'Guía de Referencia - AquaTrack',
     description: 'Tablas de referencia para dosificación de PAC, SODA y medición de caudales.',
 };
 
