@@ -30,7 +30,7 @@ export const dailyLogSchema = z.object({
     required_error: "Se requiere una fecha.",
     invalid_type_error: "La fecha no es válida.",
   }),
-  hora: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Formato de hora inválido (HH:MM)"),
+  hora: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Formato de hora inválido (HH:MM)").optional().or(z.literal('')),
   
   // Agua Cruda
   aguaCruda_caudal: numericString,
