@@ -1,6 +1,5 @@
 
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import './globals.css';
 import {
@@ -23,7 +22,6 @@ import {
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Toaster } from '@/components/ui/toaster';
 import { Upload, Sheet, FileText, UserPlus, LogOut } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'AquaTrack',

@@ -10,10 +10,11 @@ import { saveDailyLog } from "@/lib/actions";
 import { DataForm } from "@/components/data-form";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
 
 const defaultFormValues = {
   date: new Date(),
-  hora: "",
+  hora: format(new Date(), "HH:mm"),
   observaciones: "",
   ebac_b1: "M" as const, ebac_b2: "M" as const, ebac_b3: "M" as const, ebac_b4: "M" as const,
   ebap_b1: "M" as const, ebap_b2: "M" as const, ebap_b3: "M" as const, ebap_b4: "M" as const,
@@ -40,7 +41,7 @@ export default function DashboardPage() {
     resolver: zodResolver(dailyLogSchema),
     defaultValues: defaultFormValues,
   });
-
+  
   const onSubmit = async (values: z.infer<typeof dailyLogSchema>) => {
     setIsSubmitting(true);
     const res = await saveDailyLog(values);
@@ -50,7 +51,11 @@ export default function DashboardPage() {
         title: "Registro Guardado",
         description: "Sus datos han sido guardados exitosamente.",
       });
-       form.reset(defaultFormValues);
+       form.reset({
+          ...defaultFormValues,
+          date: new Date(),
+          hora: format(new Date(), "HH:mm"),
+       });
     } else {
       toast({
         variant: "destructive",
